@@ -2,6 +2,7 @@ import { useApp } from '../context/AppContext'
 import { RESTAURANTS } from '../data/restaurants'
 import  Btn  from '../components/Button'
 import  Badge  from '../components/Badge'
+import { useNavigate } from "react-router-dom";
 
 
 
@@ -95,12 +96,13 @@ export default function Admin() {
 
 function AccessDenied() {
   const { setPage } = useApp();
+  const navigate = useNavigate();
   return (
     <div style={{ maxWidth: 500, margin: "80px auto", padding: 24, textAlign: "center" }}>
       <div style={{ fontSize: 64, marginBottom: 20 }}>🚫</div>
       <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, marginBottom: 12 }}>Access Denied</h2>
       <p style={{ color: "var(--text2)", marginBottom: 28 }}>You don't have permission to view this page.</p>
-      <Btn onClick={() => setPage("home")}>Go Home</Btn>
+      <Btn onClick={() => navigate(`/`)}>Go Home</Btn>
     </div>
   );
 }

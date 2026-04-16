@@ -4,15 +4,16 @@ import { STATUS_COLORS, STATUS_FLOW ,STATUS_EMOJI} from '../data/restaurants'
 
 import  Badge   from '../components/Badge.jsx'
 import  Btn   from '../components/Button.jsx'
+import { useNavigate } from "react-router-dom";
 export default function Tracking() {
   const { orders, activeOrder, setActiveOrder, setPage } = useApp();
   const selected = activeOrder || orders[0];
-
+  const navigate = useNavigate();
   if (!selected) return (
     <div style={{ maxWidth: 600, margin: "80px auto", padding: "0 24px", textAlign: "center" }}>
       <div style={{ fontSize: 80, marginBottom: 20 }}>📦</div>
       <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, marginBottom: 12 }}>No active orders</h2>
-      <Btn onClick={() => setPage("home")}>Order Now</Btn>
+      <Btn onClick={() => navigate(`/`)}>Order Now</Btn>
     </div>
   );
 

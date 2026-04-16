@@ -13,7 +13,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   
     const navItems = [
-      { id: "home", label: "Restaurants", path: "/" },
+      { id: "", label: "Restaurants", path: "/" },
       { id: "orders", label: "My Orders", path: "/orders" },
       ...(role === "admin" ? [{ id: "admin", label: "Admin", path: "/admin" }] : []),
       ...(role === "owner" ? [{ id: "owner", label: "My Restaurant", path: "/owner" }] : []),

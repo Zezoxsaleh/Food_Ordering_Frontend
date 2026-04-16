@@ -2,15 +2,17 @@ import { useApp } from '../context/AppContext'
 import { STATUS_COLORS, STATUS_EMOJI} from '../data/restaurants'
 import  Btn  from '../components/Button'
 import  Badge  from '../components/Badge'
+import { useNavigate } from "react-router-dom";
 
 export default function Orders() {
-  const { orders, setActiveOrder, setPage, user } = useApp();
+  const { orders, setActiveOrder, setPage, page, user } = useApp();
+  const navigate = useNavigate();
 
   if (!user) return (
     <div style={{ maxWidth: 600, margin: "80px auto", padding: "0 24px", textAlign: "center" }}>
       <div style={{ fontSize: 64, marginBottom: 20 }}>🔐</div>
       <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, marginBottom: 12 }}>Sign in to see your orders</h2>
-      <Btn onClick={() => setPage("auth")}>Sign In</Btn>
+      <Btn onClick={() => navigate(`/auth`)}>Sign In</Btn>
     </div>
   );
 
@@ -19,7 +21,7 @@ export default function Orders() {
       <div style={{ fontSize: 80, marginBottom: 20 }}>📋</div>
       <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, marginBottom: 12 }}>No orders yet</h2>
       <p style={{ color: "var(--text2)", marginBottom: 28 }}>Your order history will appear here.</p>
-      <Btn onClick={() => setPage("home")}>Start Ordering</Btn>
+      <Btn onClick={() => navigate(`/`)}>Start Ordering</Btn>
     </div>
   );
 

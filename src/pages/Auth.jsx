@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useApp } from '../context/AppContext'
 import  Btn  from '../components/Button'
 import  Input  from '../components/Input'
+import { useNavigate } from "react-router-dom";
 
 export default function Auth() {
   const { login, setPage } = useApp();
@@ -12,6 +13,7 @@ export default function Auth() {
   const [name, setName]   = useState("");
   const [role, setRole]   = useState("customer");
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const handleSubmit = () => {
     setError("");
@@ -76,7 +78,7 @@ export default function Auth() {
             {tab === "login" ? "Sign In" : "Create Account"}
           </Btn>
 
-          <button onClick={() => setPage("home")} style={{ background: "none", border: "none", color: "var(--text3)", cursor: "pointer", fontSize: 13, fontFamily: "'DM Sans', sans-serif" }}>
+          <button onClick={() => navigate(`/`)} style={{ background: "none", border: "none", color: "var(--text3)", cursor: "pointer", fontSize: 13, fontFamily: "'DM Sans', sans-serif" }}>
             Continue as guest →
           </button>
         </div>
