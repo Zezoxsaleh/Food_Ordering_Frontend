@@ -11,6 +11,7 @@ export default function Admin() {
   const { role } = useApp();
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const loadRestaurants = async () => {
@@ -19,6 +20,7 @@ export default function Admin() {
         setRestaurants(data);
       } catch (error) {
         console.error('Failed to load restaurants:', error);
+        setError(error.message || 'Failed to load restaurants.');
       } finally {
         setLoading(false);
       }
@@ -75,36 +77,31 @@ export default function Admin() {
               </tr>
             </thead>
             <tbody>
-              {loading ? (
+              {error ? (
                 <tr>
-                  <td colSpan="6" style={{ padding: "40px", textAlign: "center" }}>Loading restaurants...</td>
+                  <td colSpan="6" style={{ padding: "40px", textAlign: "center" }}>
+                    Error: {error}
+                  </td>
+                </tr>
+              ) : loading ? (
+                <tr>
+                  <td colSpan="6" style={{ padding: "40px", textAlign: "center" }}>
+                    Loading restaurants...
+                  </td>
                 </tr>
               ) : (
                 restaurants.map((r, i) => (
-                  <tr key={r.id} style={{ borderBottom: "1px solid var(--border)", transition: "background 0.15s" }}
-                    onMouseEnter={e => e.currentTarget.style.background = "var(--bg3)"}
-                    onMouseLeave={e => e.currentTarget.style.background = ""}
-                  >
+                  <tr key={r.id}>
                     <td style={{ padding: "14px 20px" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <span style={{ fontSize: 22 }}><img src={r.image} alt={r.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /></span>
-                        <div>
-                          <div style={{ fontWeight: 600, fontSize: 14 }}>{r.name}</div>
-                          <div style={{ fontSize: 12, color: "var(--text3)" }}>ID: {r.id}</div>
-                        </div>
-                      </div>
+                      <div>{r.name}</div>
                     </td>
-                    <td style={{ padding: "14px 20px", fontSize: 14, color: "var(--text2)" }}>{r.cuisine}</td>
+                    <td style={{ padding: "14px 20px" }}>{r.cuisine}</td>
+                    <td style={{ padding: "14px 20px" }}>{r.isOpen ? "Open" : "Closed"}</td>
+                    <td style={{ padding: "14px 20px" }}>⭐ {r.rating}</td>
+                    <td style={{ padding: "14px 20px" }}>{r.items.length}</td>
                     <td style={{ padding: "14px 20px" }}>
-                      <Badge color={r.isOpen ? "var(--green)" : "var(--text3)"}>{r.isOpen ? "Open" : "Closed"}</Badge>
-                    </td>   
-                    <td style={{ padding: "14px 20px", color: "var(--amber)", fontWeight: 600 }}>⭐ {r.rating}</td>
-                    <td style={{ padding: "14px 20px", fontSize: 14, color: "var(--text2)" }}>{r.items.length}</td>
-                    <td style={{ padding: "14px 20px" }}>
-                      <div style={{ display: "flex", gap: 8 }}>
-                        <Btn variant="ghost" size="sm">Edit</Btn>
-                        <Btn variant="danger" size="sm">Delete</Btn>
-                      </div>
+                      <Btn variant="ghost" size="sm">Edit</Btn>
+                      <Btn variant="danger" size="sm">Delete</Btn>
                     </td>
                   </tr>
                 ))

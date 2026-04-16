@@ -24,12 +24,14 @@ export function CartProvider({ children }) {
     prev.map(c => c.id === itemId ? { ...c, qty: Math.max(1, c.qty + delta) } : c)
   );
 
+  const clearCart = () => setCart([]);
+
   const cartTotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
   const cartCount = cart.reduce((s, c) => s + c.qty, 0);
 
   return (
     <CartCtx.Provider value={{
-      cart, addToCart, removeFromCart, updateQty, cartTotal, cartCount
+      cart, addToCart, removeFromCart, updateQty, clearCart, cartTotal, cartCount
     }}>
       {children}
     </CartCtx.Provider>

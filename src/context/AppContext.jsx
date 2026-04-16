@@ -73,7 +73,7 @@ export function AppProvider({ children }) {
       const updatedOrders = await saveOrder(user.email, order);
       setOrders(updatedOrders);
       setActiveOrder(order);
-      // Note: setCart([]) will be handled in CartContext
+      // Cart is cleared in Checkout component after successful order placement
       navigate(`/tracking/${order.id}`);
       showToast("Order placed! 🎉 Tracking live.");
 
@@ -90,11 +90,14 @@ export function AppProvider({ children }) {
           );
         } catch (error) {
           console.error('Failed to update order status:', error);
+          // Don't show toast for status update failures to avoid spam
         }
       }, 5000);
     } catch (error) {
       console.error('Failed to place order:', error);
-      showToast("Failed to place order. Please try again.", "error");
+      const message = error.message || 'Failed to place order. Please try again.';
+      showToast(message, "error");
+      throw error;
     }
   };
 

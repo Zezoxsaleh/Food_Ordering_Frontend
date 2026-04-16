@@ -15,6 +15,7 @@ import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
 
   const [restaurant, setRestaurant] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [activeCategory, setActiveCategory] = useState("All");
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
@@ -29,6 +30,7 @@ import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
         setReviews(data?.reviews || []);
       } catch (error) {
         console.error('Failed to load restaurant:', error);
+        setError(error.message || 'Failed to load restaurant details.');
       } finally {
         setLoading(false);
       }
@@ -39,6 +41,34 @@ import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
   const userReview = user ? reviews.find(r => r.user === user.name) : null;
 
   if (loading) return <div style={{ textAlign: "center", padding: "40px" }}>Loading restaurant...</div>;
+  if (error) return (
+    <div style={{
+      maxWidth: 600,
+      margin: "80px auto",
+      padding: 24,
+      textAlign: "center",
+      background: "var(--bg2)",
+      border: "1px solid var(--border)",
+      borderRadius: "var(--radius)"
+    }}>
+      <div style={{ fontSize: 48, marginBottom: 16 }}>⚠️</div>
+      <h2 style={{ color: "var(--red)", marginBottom: 12 }}>Error Loading Restaurant</h2>
+      <p style={{ color: "var(--text2)", marginBottom: 20 }}>{error}</p>
+      <button
+        onClick={() => window.location.reload()}
+        style={{
+          padding: "8px 16px",
+          background: "var(--primary)",
+          color: "white",
+          border: "none",
+          borderRadius: "var(--radius)",
+          cursor: "pointer"
+        }}
+      >
+        Refresh Page
+      </button>
+    </div>
+  );
   if (!restaurant) return <div>Restaurant not found</div>;
 
   const categories = ["All", ...new Set(restaurant.items.map(i => i.category))];
@@ -79,7 +109,7 @@ import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
       setReviewError("");
     } catch (error) {
       console.error('Failed to submit review:', error);
-      setReviewError("Failed to submit review. Please try again.");
+      setReviewError(error.message || "Failed to submit review. Please try again.");
     }
   };
 

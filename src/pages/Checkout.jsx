@@ -6,7 +6,7 @@ import Btn from '../components/Button'
 
 export default function Checkout() {
   const { placeOrder, user } = useApp();
-  const { cart, cartTotal, setCart } = useCart();
+  const { cart, cartTotal, clearCart } = useCart();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState(user?.name || '');
   const [address, setAddress] = useState('');
@@ -47,8 +47,11 @@ export default function Checkout() {
       phone,
       paymentMethod: 'Card',
       cardNumber: cardNumber.replace(/\s+/g, '').slice(-4),
+    }).then(() => {
+      clearCart(); // Clear cart after successful order
+    }).catch((error) => {
+      setError(error.message || 'Failed to place order. Please try again.');
     });
-    setCart([]);
   };
 
   return (

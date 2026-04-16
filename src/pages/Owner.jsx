@@ -9,6 +9,7 @@ export default function Owner() {
   const { role } = useApp();
   const [restaurant, setRestaurant] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const loadRestaurant = async () => {
@@ -17,6 +18,7 @@ export default function Owner() {
         setRestaurant(data[0]); // demo - first restaurant
       } catch (error) {
         console.error('Failed to load restaurant:', error);
+        setError(error.message || 'Failed to load restaurant.');
       } finally {
         setLoading(false);
       }
@@ -27,6 +29,34 @@ export default function Owner() {
   if (role !== "owner") return <AccessDenied />;
 
   if (loading) return <div style={{ textAlign: "center", padding: "40px" }}>Loading restaurant...</div>;
+  if (error) return (
+    <div style={{
+      maxWidth: 600,
+      margin: "80px auto",
+      padding: 24,
+      textAlign: "center",
+      background: "var(--bg2)",
+      border: "1px solid var(--border)",
+      borderRadius: "var(--radius)"
+    }}>
+      <div style={{ fontSize: 48, marginBottom: 16 }}>⚠️</div>
+      <h2 style={{ color: "var(--red)", marginBottom: 12 }}>Error Loading Restaurant</h2>
+      <p style={{ color: "var(--text2)", marginBottom: 20 }}>{error}</p>
+      <button
+        onClick={() => window.location.reload()}
+        style={{
+          padding: "8px 16px",
+          background: "var(--primary)",
+          color: "white",
+          border: "none",
+          borderRadius: "var(--radius)",
+          cursor: "pointer"
+        }}
+      >
+        Refresh Page
+      </button>
+    </div>
+  );
   if (!restaurant) return <div>Restaurant not found</div>;
 
   const r = restaurant;

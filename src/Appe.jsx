@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AppProvider } from './context/AppContext'
 import { CartProvider } from './context/CartContext'
+import ErrorBoundary from './components/ErrorBoundary'
 import Navbar from './components/Navbar'
 import Toast from './components/Toast'
 import Home from './pages/Home'
@@ -15,7 +16,7 @@ import Owner from './pages/Owner'
 
 export default function App() {
   return (
-    <>
+    <ErrorBoundary>
       <BrowserRouter>
         <AppProvider>
           <CartProvider>
@@ -39,6 +40,6 @@ export default function App() {
           </CartProvider>
         </AppProvider>
       </BrowserRouter>
-    </>
+    </ErrorBoundary>
   );
 }

@@ -13,6 +13,7 @@ export default function Home() {
       const [filter, setFilter] = useState("All");
       const [restaurants, setRestaurants] = useState([]);
       const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
     
       useEffect(() => {
         const loadRestaurants = async () => {
@@ -21,6 +22,7 @@ export default function Home() {
             setRestaurants(data);
           } catch (error) {
             console.error('Failed to load restaurants:', error);
+            setError('Failed to load restaurants. Please refresh the page.');
           } finally {
             setLoading(false);
           }
@@ -97,7 +99,33 @@ export default function Home() {
 
           {/* Restaurant grid */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 24 }}>
-            {loading ? (
+            {error ? (
+              <div style={{
+                gridColumn: "1 / -1",
+                textAlign: "center",
+                padding: "40px",
+                background: "var(--bg2)",
+                border: "1px solid var(--border)",
+                borderRadius: "var(--radius)"
+              }}>
+                <div style={{ fontSize: 48, marginBottom: 16 }}>⚠️</div>
+                <h3 style={{ color: "var(--red)", marginBottom: 12 }}>Error Loading Restaurants</h3>
+                <p style={{ color: "var(--text2)", marginBottom: 20 }}>{error}</p>
+                <button
+                  onClick={() => window.location.reload()}
+                  style={{
+                    padding: "8px 16px",
+                    background: "var(--primary)",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "var(--radius)",
+                    cursor: "pointer"
+                  }}
+                >
+                  Refresh Page
+                </button>
+              </div>
+            ) : loading ? (
               <div style={{ textAlign: "center", padding: "40px" }}>Loading restaurants...</div>
             ) : (
               filtered.map((r, i) => (
