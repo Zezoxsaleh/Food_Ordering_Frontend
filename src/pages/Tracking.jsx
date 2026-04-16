@@ -1,5 +1,6 @@
 
 import { useApp } from '../context/AppContext'
+import { useNotification } from '../context/NotificationContext'
 import { STATUS_COLORS, STATUS_FLOW ,STATUS_EMOJI} from '../data/restaurants'
 
 import  Badge   from '../components/Badge.jsx'
@@ -7,6 +8,7 @@ import  Btn   from '../components/Button.jsx'
 import { useNavigate } from "react-router-dom";
 export default function Tracking() {
   const { orders, activeOrder, setActiveOrder, setPage } = useApp();
+  const { showSuccess, showInfo } = useNotification();
   const selected = activeOrder || orders[0];
   const navigate = useNavigate();
   if (!selected) return (
@@ -18,6 +20,31 @@ export default function Tracking() {
   );
 
   const si = selected.statusIndex || STATUS_FLOW.indexOf(selected.status);
+
+  const simulateStatusProgress = () => {
+    const currentIndex = STATUS_FLOW.indexOf(selected.status);
+    if (currentIndex < STATUS_FLOW.length - 1) {
+      const nextStatus = STATUS_FLOW[currentIndex + 1];
+      // In a real app, this would update the order status on the server
+      // For demo purposes, we'll just show the notification
+      switch (nextStatus) {
+        case 'Confirmed':
+          showSuccess('Order confirmed ✅');
+          break;
+        case 'Preparing':
+          showInfo('Preparing your food 🍳');
+          break;
+        case 'On the way':
+          showInfo('On the way 🚴‍♂️');
+          break;
+        case 'Delivered':
+          showSuccess('Delivered 🎉');
+          break;
+        default:
+          showInfo(`Status updated to ${nextStatus}`);
+      }
+    }
+  };
 
   return (
     <div style={{ maxWidth: 700, margin: "0 auto", padding: "40px 24px", animation: "fadeUp 0.5s ease" }}>
@@ -65,6 +92,19 @@ export default function Tracking() {
             <div style={{ height: "100%", background: STATUS_COLORS[selected.status], transition: "width 1s ease", width: `${(si / (STATUS_FLOW.length - 1)) * 100}%` }} />
           </div>
         </div>
+
+        {/* Demo: Simulate next status */}
+        {selected.status !== "Delivered" && (
+          <div style={{ marginTop: 20, paddingTop: 20, borderTop: "1px solid var(--border)" }}>
+            <Btn
+              onClick={simulateStatusProgress}
+              size="sm"
+              style={{ background: "var(--bg3)", border: "1px solid var(--border)" }}
+            >
+              🚀 Simulate Next Status (Demo)
+            </Btn>
+          </div>
+        )}
       </div>
 
       {/* Order items */}

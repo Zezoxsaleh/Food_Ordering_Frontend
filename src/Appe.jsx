@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AppProvider } from './context/AppContext'
 import { CartProvider } from './context/CartContext'
+import { NotificationProvider } from './context/NotificationContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import Navbar from './components/Navbar'
 import Toast from './components/Toast'
@@ -19,25 +20,27 @@ export default function App() {
     <ErrorBoundary>
       <BrowserRouter>
         <AppProvider>
-          <CartProvider>
-            <Navbar />
+          <NotificationProvider>
+            <CartProvider>
+              <Navbar />
 
-            <main>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/menu/:id" element={<Menu />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/orders" element={<Orders />} />
-                <Route path="/tracking/:id" element={<Tracking />} />
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="/owner" element={<Owner />} />
-              </Routes>
-            </main>
+              <main>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/menu/:id" element={<Menu />} />
+                  <Route path="/cart" element={<Cart />} />
+                  <Route path="/checkout" element={<Checkout />} />
+                  <Route path="/orders" element={<Orders />} />
+                  <Route path="/tracking/:id" element={<Tracking />} />
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/admin" element={<Admin />} />
+                  <Route path="/owner" element={<Owner />} />
+                </Routes>
+              </main>
 
-            <Toast />
-          </CartProvider>
+              <Toast />
+            </CartProvider>
+          </NotificationProvider>
         </AppProvider>
       </BrowserRouter>
     </ErrorBoundary>
