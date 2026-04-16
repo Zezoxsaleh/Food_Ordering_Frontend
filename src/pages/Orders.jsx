@@ -1,5 +1,5 @@
 import { useApp } from '../context/AppContext'
-import { STATUS_COLORS, STATUS_EMOJI} from '../data/restaurants'
+import { STATUS_COLORS, STATUS_EMOJI, STATUS_LABELS } from '../data/restaurants'
 import  Btn  from '../components/Button'
 import  Badge  from '../components/Badge'
 import { useNavigate } from "react-router-dom";
@@ -43,14 +43,14 @@ export default function Orders() {
                 <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, color: "var(--amber)", marginBottom: 4 }}>{o.id}</div>
                 <div style={{ fontWeight: 700, fontSize: 17, fontFamily: "'Playfair Display', serif" }}>{o.restaurantName}</div>
               </div>
-              <Badge color={STATUS_COLORS[o.status]}>{STATUS_EMOJI[o.status]} {o.status}</Badge>
+              <Badge color={STATUS_COLORS[o.status]}>{STATUS_EMOJI[o.status]} {STATUS_LABELS[o.status] || o.status}</Badge>
             </div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
               {o.items.map(item => (
                 <span key={item.id} style={{ background: "var(--bg3)", borderRadius: 6, padding: "3px 10px", fontSize: 12, color: "var(--text2)" }}>
-                  {item.Image ? (
+                  {item.image ? (
                     <img
-                      src={item.Image}
+                      src={item.image}
                       alt={item.name}
                       style={{ width: 30, height: 30, objectFit: "cover", borderRadius: 4, marginRight: 8 }}
                     />

@@ -30,9 +30,9 @@ export default function Cart() {
             background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius)",
             padding: "16px 20px", display: "flex", alignItems: "center", gap: 16,
           }}>
-            <span style={{ fontSize: 32 }}>{item.Image ? (
+            <span style={{ fontSize: 32 }}>{item.image ? (
   <img
-    src={item.Image}
+    src={item.image}
     alt={item.name}
     style={{ width: 100, height: 100, objectFit: "cover", borderRadius: 8 }}
   />

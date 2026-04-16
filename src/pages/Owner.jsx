@@ -94,9 +94,9 @@ export default function Owner() {
               padding: "14px 20px", display: "flex", alignItems: "center", gap: 14,
               animation: `fadeUp 0.4s ${i * 0.05}s ease both`,
             }}>
-              <span style={{ fontSize: 28 }}>{item.Image ? (
+              <span style={{ fontSize: 28 }}>{item.image ? (
   <img
-    src={item.Image}
+    src={item.image}
     alt={item.name}
     style={{ width: 100, height: 100, objectFit: "cover", borderRadius: 8 }}
   />

@@ -16,6 +16,7 @@ export default function Navbar() {
   
     const navItems = [
       { id: "", label: "Restaurants", path: "/" },
+      { id: "favorites", label: "❤️ Favorites", path: "/favorites" },
       { id: "orders", label: "My Orders", path: "/orders" },
       ...(role === "admin" ? [{ id: "admin", label: "Admin", path: "/admin" }] : []),
       ...(role === "owner" ? [{ id: "owner", label: "My Restaurant", path: "/owner" }] : []),

@@ -141,6 +141,7 @@ export default function Home() {
 
 
      function RestaurantCard({ restaurant: r, onClick, delay }) {
+        const { toggleFavorite, isFavorite } = useApp();
         const [hovered, setHovered] = useState(false);
         return (
           <div onClick={onClick}
@@ -151,7 +152,49 @@ export default function Home() {
               transition: "all 0.3s ease", transform: hovered && r.isOpen ? "translateY(-4px)" : "none",
               boxShadow: hovered && r.isOpen ? "var(--shadow-amber)" : "none",
               opacity: r.isOpen ? 1 : 0.6, animation: `fadeUp 0.5s ${delay}s ease both`,
+              position: "relative",
             }}>
+            {/* Favorite button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleFavorite(r.id);
+              }}
+              style={{
+                position: "absolute",
+                top: 12,
+                right: 12,
+                background: "rgba(0,0,0,0.6)",
+                border: "none",
+                borderRadius: "50%",
+                width: 32,
+                height: 32,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                zIndex: 2,
+                transition: "all 0.2s ease",
+                transform: isFavorite(r.id) ? "scale(1.1)" : "scale(1)",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "rgba(0,0,0,0.8)";
+                e.currentTarget.style.transform = isFavorite(r.id) ? "scale(1.2)" : "scale(1.1)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "rgba(0,0,0,0.6)";
+                e.currentTarget.style.transform = isFavorite(r.id) ? "scale(1.1)" : "scale(1)";
+              }}
+            >
+              <span style={{
+                fontSize: 16,
+                color: isFavorite(r.id) ? "#ff4757" : "var(--text3)",
+                transition: "color 0.2s ease",
+                filter: isFavorite(r.id) ? "drop-shadow(0 0 4px rgba(255, 71, 87, 0.4))" : "none",
+              }}>
+                {isFavorite(r.id) ? "❤️" : "🤍"}
+              </span>
+            </button>
             {/* Cover */}
             <div style={{
               height: 140, background: `linear-gradient(135deg, ${r.coverColor} 0%, #1a1917 100%)`,
@@ -183,7 +226,7 @@ export default function Home() {
               <p style={{ color: "var(--text3)", fontSize: 12, marginBottom: 12 }}>{r.description}</p>
               <div style={{ display: "flex", gap: 12, fontSize: 12, color: "var(--text2)" }}>
                 <span>🍽️ {r.cuisine}</span>
-                <span>⏱️ {r.deliveryTime} min</span>
+                <span>⏱️ {r.deliveryTime.min}–{r.deliveryTime.max} min</span>
                 <span>💳 Min {r.minOrder} EGP</span>
               </div>
             </div>

@@ -1,7 +1,7 @@
 
 import { useApp } from '../context/AppContext'
 import { useNotification } from '../context/NotificationContext'
-import { STATUS_COLORS, STATUS_FLOW ,STATUS_EMOJI} from '../data/restaurants'
+import { STATUS_COLORS, STATUS_FLOW, STATUS_EMOJI, STATUS_LABELS } from '../data/restaurants'
 
 import  Badge   from '../components/Badge.jsx'
 import  Btn   from '../components/Button.jsx'
@@ -28,20 +28,20 @@ export default function Tracking() {
       // In a real app, this would update the order status on the server
       // For demo purposes, we'll just show the notification
       switch (nextStatus) {
-        case 'Confirmed':
+        case 'confirmed':
           showSuccess('Order confirmed ✅');
           break;
-        case 'Preparing':
+        case 'preparing':
           showInfo('Preparing your food 🍳');
           break;
-        case 'On the way':
+        case 'on_the_way':
           showInfo('On the way 🚴‍♂️');
           break;
-        case 'Delivered':
+        case 'delivered':
           showSuccess('Delivered 🎉');
           break;
         default:
-          showInfo(`Status updated to ${nextStatus}`);
+          showInfo(`Status updated to ${STATUS_LABELS[nextStatus] || nextStatus}`);
       }
     }
   };
@@ -62,10 +62,10 @@ export default function Tracking() {
           <div>
             <div style={{ fontSize: 13, color: "var(--text3)", marginBottom: 4 }}>Current status</div>
             <div style={{ fontSize: 24, fontWeight: 700, color: STATUS_COLORS[selected.status], fontFamily: "'Playfair Display', serif" }}>
-              {selected.status}
+              {STATUS_LABELS[selected.status] || selected.status}
             </div>
           </div>
-          {selected.status !== "Delivered" && (
+          {selected.status !== "delivered" && (
             <div style={{ marginLeft: "auto", width: 20, height: 20, borderRadius: "50%", border: `3px solid ${STATUS_COLORS[selected.status]}`, borderTopColor: "transparent", animation: "spin 1s linear infinite" }} />
           )}
         </div>
@@ -94,7 +94,7 @@ export default function Tracking() {
         </div>
 
         {/* Demo: Simulate next status */}
-        {selected.status !== "Delivered" && (
+        {selected.status !== "delivered" && (
           <div style={{ marginTop: 20, paddingTop: 20, borderTop: "1px solid var(--border)" }}>
             <Btn
               onClick={simulateStatusProgress}
@@ -112,9 +112,9 @@ export default function Tracking() {
         <h3 style={{ marginBottom: 16, fontFamily: "'Playfair Display', serif" }}>Order Summary</h3>
         {selected.items.map(item => (
           <div key={item.id} style={{ display: "flex", justifyContent: "space-between", marginBottom: 10, fontSize: 14 }}>
-            <span>{item.Image ? (
+            <span>{item.image ? (
   <img
-    src={item.Image}
+    src={item.image}
     alt={item.name}
     style={{ width: 100, height: 100, objectFit: "cover", borderRadius: 8 }}
   />

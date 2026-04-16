@@ -10,6 +10,7 @@ export function AppProvider({ children }) {
   const [user, setUser]       = useState(null);
   const [role, setRole]       = useState("customer");
   const [orders, setOrders]   = useState([]);
+  const [favorites, setFavorites] = useState([]);
   const [toast, setToast]     = useState(null);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [activeOrder, setActiveOrder] = useState(null);
@@ -25,6 +26,19 @@ export function AppProvider({ children }) {
     }
   }, [user]);
 
+  useEffect(() => {
+    // Load favorites from localStorage
+    const savedFavorites = localStorage.getItem('food-ordering-favorites');
+    if (savedFavorites) {
+      try {
+        setFavorites(JSON.parse(savedFavorites));
+      } catch (error) {
+        console.error('Failed to load favorites:', error);
+        setFavorites([]);
+      }
+    }
+  }, []);
+
   const loadOrders = async () => {
     if (!user) return;
     try {
@@ -33,6 +47,23 @@ export function AppProvider({ children }) {
     } catch (error) {
       console.error('Failed to load orders:', error);
     }
+  };
+
+  const toggleFavorite = (restaurantId) => {
+    setFavorites(prev => {
+      const isFavorite = prev.includes(restaurantId);
+      const newFavorites = isFavorite
+        ? prev.filter(id => id !== restaurantId)
+        : [...prev, restaurantId];
+      
+      // Save to localStorage
+      localStorage.setItem('food-ordering-favorites', JSON.stringify(newFavorites));
+      return newFavorites;
+    });
+  };
+
+  const isFavorite = (restaurantId) => {
+    return favorites.includes(restaurantId);
   };
 
   const showToast = (msg, type = "success") => {
@@ -64,7 +95,7 @@ export function AppProvider({ children }) {
       total: cartTotal,
       restaurantName: cart[0].restaurantName,
       restaurantId: cart[0].restaurantId,
-      status: "Placed",
+      status: "placed",
       statusIndex: 0,
       placedAt: new Date().toLocaleTimeString(),
       customerInfo,
@@ -103,9 +134,9 @@ export function AppProvider({ children }) {
 
   return (
     <AppCtx.Provider value={{
-      user, role, orders, toast, selectedRestaurant, activeOrder, page,
+      user, role, orders, favorites, toast, selectedRestaurant, activeOrder, page,
       setSelectedRestaurant, setActiveOrder, setPage,
-      login, logout, placeOrder, showToast
+      login, logout, placeOrder, showToast, toggleFavorite, isFavorite
     }}>
       {children}
     </AppCtx.Provider>

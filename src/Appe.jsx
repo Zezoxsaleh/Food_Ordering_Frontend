@@ -14,6 +14,7 @@ import Checkout from './pages/Checkout'
 import Auth from './pages/Auth'
 import Admin from './pages/Admin'
 import Owner from './pages/Owner'
+import Favorites from './pages/Favorites'
 
 export default function App() {
   return (
@@ -32,6 +33,7 @@ export default function App() {
                   <Route path="/checkout" element={<Checkout />} />
                   <Route path="/orders" element={<Orders />} />
                   <Route path="/tracking/:id" element={<Tracking />} />
+                  <Route path="/favorites" element={<Favorites />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/admin" element={<Admin />} />
                   <Route path="/owner" element={<Owner />} />

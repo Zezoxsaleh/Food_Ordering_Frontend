@@ -133,7 +133,7 @@ import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
             <div style={{ display: "flex", gap: 16, fontSize: 14, color: "var(--text2)", flexWrap: "wrap" }}>
               <span>⭐ {displayRating}</span>
               <span>{reviews.length ? `${reviews.length} review${reviews.length > 1 ? "s" : ""}` : "No reviews yet"}</span>
-              <span>⏱️ {restaurant.deliveryTime} min</span>
+              <span>⏱️ {restaurant.deliveryTime.min}–{restaurant.deliveryTime.max} min</span>
               <span>🍽️ {restaurant.cuisine}</span>
               <span>💳 Min {restaurant.minOrder} EGP</span>
             </div>
@@ -234,9 +234,9 @@ function MenuItem({ item, qtyInCart, onAdd, delay }) {
       display: "flex", gap: 14, alignItems: "flex-start",
       transition: "all 0.2s", animation: `fadeUp 0.4s ${delay}s ease both`,
     }}>
-      <span style={{ fontSize: 40, lineHeight: 1 }}>{item.Image ? (
+      <span style={{ fontSize: 40, lineHeight: 1 }}>{item.image ? (
   <img
-    src={item.Image}
+    src={item.image}
     alt={item.name}
     style={{ width: 100, height: 100, objectFit: "cover", borderRadius: 8 }}
   />

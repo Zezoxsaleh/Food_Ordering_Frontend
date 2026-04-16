@@ -1,4 +1,8 @@
 import { RESTAURANTS } from '../data/restaurants'
+import { getOrders, saveOrders } from './storage'
+
+// BASE_URL mindset: future backend endpoints like /restaurants, /restaurants/:id, /orders
+export const BASE_URL = process.env.REACT_APP_API_BASE_URL || '';
 
 // Fake API delay
 const DELAY = 500;
@@ -51,7 +55,7 @@ export const fetchRestaurantById = async (id) => {
   }
 
   try {
-    const restaurant = RESTAURANTS.find(r => r.id === Number(id));
+    const restaurant = RESTAURANTS.find(r => String(r.id) === String(id));
 
     if (!restaurant) {
       throw new ApiError(`Restaurant with ID ${id} not found.`, 404);
@@ -89,7 +93,7 @@ export const submitReview = async (restaurantId, review) => {
   }
 
   try {
-    const restaurant = RESTAURANTS.find(r => r.id === Number(restaurantId));
+    const restaurant = RESTAURANTS.find(r => String(r.id) === String(restaurantId));
 
     if (!restaurant) {
       throw new ApiError(`Restaurant with ID ${restaurantId} not found.`, 404);
@@ -126,9 +130,8 @@ export const fetchOrders = async (userId) => {
 
   try {
     // In a real app, this would fetch from server
-    // For fake API, return empty or stored in localStorage
-    const stored = localStorage.getItem(`orders_${userId}`);
-    const orders = stored ? JSON.parse(stored) : [];
+    // For fake API, return empty or stored orders from isolated storage
+    const orders = getOrders(userId);
 
     // Validate stored data
     if (!Array.isArray(orders)) {
@@ -175,7 +178,7 @@ export const saveOrder = async (userId, order) => {
       throw new ApiError('Order storage limit exceeded.', 413);
     }
 
-    localStorage.setItem(`orders_${userId}`, orderString);
+    saveOrders(userId, orders);
     return orders;
   } catch (error) {
     if (error instanceof ApiError) throw error;
@@ -206,21 +209,21 @@ export const updateOrderStatus = async (userId, orderId, status) => {
     throw new ApiError('Status is required.', 400);
   }
 
-  const validStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled'];
+  const validStatuses = ['placed', 'confirmed', 'preparing', 'on_the_way', 'delivered', 'cancelled'];
   if (!validStatuses.includes(status)) {
     throw new ApiError(`Invalid status. Must be one of: ${validStatuses.join(', ')}`, 400);
   }
 
   try {
     const orders = await fetchOrders(userId);
-    const order = orders.find(o => o.id === orderId);
+    const order = orders.find(o => String(o.id) === String(orderId));
 
     if (!order) {
       throw new ApiError(`Order with ID ${orderId} not found.`, 404);
     }
 
     order.status = status;
-    localStorage.setItem(`orders_${userId}`, JSON.stringify(orders));
+    saveOrders(userId, orders);
     return orders;
   } catch (error) {
     if (error instanceof ApiError) throw error;
