@@ -1,18 +1,19 @@
 // context/AppContext.jsx
-import { createContext, useContext, useState, useRef } from 'react'
-import { RESTAURANTS, STATUS_FLOW } from '../data/restaurants'
+import { createContext, useContext, useState, useRef, useEffect } from 'react'
+import { STATUS_FLOW } from '../data/restaurants'
 import { useNavigate } from "react-router-dom";
+import { fetchOrders, saveOrder, updateOrderStatus } from '../utils/fakeApi'
 
 const AppCtx = createContext()
 
 export function AppProvider({ children }) { 
   const [user, setUser]       = useState(null);
   const [role, setRole]       = useState("customer");
-  const [cart, setCart]       = useState([]);
   const [orders, setOrders]   = useState([]);
   const [toast, setToast]     = useState(null);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [activeOrder, setActiveOrder] = useState(null);
+  const [page, setPage] = useState("home");
   const toastTimer = useRef(null);
   const navigate = useNavigate();
 
@@ -32,33 +33,11 @@ export function AppProvider({ children }) {
   };
 
   const logout = () => {
-    setUser(null); setCart([]); setRole("customer");
+    setUser(null); setRole("customer");
     navigate("/"); showToast("Logged out successfully");
   };
 
-  const addToCart = (restaurantId, item) => {
-    const rest = RESTAURANTS.find(r => r.id === restaurantId);
-    if (cart.length > 0 && cart[0].restaurantId !== restaurantId) {
-      if (!window.confirm("Replace your current cart from another restaurant?")) return;
-      setCart([]);
-    }
-    setCart(prev => {
-      const existing = prev.find(c => c.id === item.id);
-      if (existing) return prev.map(c => c.id === item.id ? { ...c, qty: c.qty + 1 } : c);
-      return [...prev, { ...item, restaurantId, restaurantName: rest.name, qty: 1 }];
-    });
-    showToast(`${item.name} added to cart 🛒`);
-  };
-
-  const removeFromCart = (itemId) => setCart(prev => prev.filter(c => c.id !== itemId));
-  const updateQty = (itemId, delta) => setCart(prev =>
-    prev.map(c => c.id === itemId ? { ...c, qty: Math.max(1, c.qty + delta) } : c)
-  );
-
-  const cartTotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-  const cartCount = cart.reduce((s, c) => s + c.qty, 0);
-
-  const placeOrder = () => {
+  const placeOrder = (cart, cartTotal, customerInfo = {}) => {
     if (!user) { navigate("/auth"); return; }
     if (cart.length === 0) return;
     const order = {
@@ -70,10 +49,11 @@ export function AppProvider({ children }) {
       status: "Placed",
       statusIndex: 0,
       placedAt: new Date().toLocaleTimeString(),
+      customerInfo,
     };
     setOrders(prev => [order, ...prev]);
     setActiveOrder(order);
-    setCart([]);
+    // Note: setCart([]) will be handled in CartContext
     navigate(`/tracking/${order.id}`);
     showToast("Order placed! 🎉 Tracking live.");
 
@@ -93,10 +73,9 @@ export function AppProvider({ children }) {
 
   return (
     <AppCtx.Provider value={{
-      user, role, cart, orders, toast,  selectedRestaurant, activeOrder,
-       setSelectedRestaurant, setActiveOrder,
-      login, logout, addToCart, removeFromCart, updateQty,
-      cartTotal, cartCount, placeOrder, showToast
+      user, role, orders, toast, selectedRestaurant, activeOrder, page,
+      setSelectedRestaurant, setActiveOrder, setPage,
+      login, logout, placeOrder, showToast
     }}>
       {children}
     </AppCtx.Provider>

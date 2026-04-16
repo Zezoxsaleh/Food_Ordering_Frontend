@@ -1,11 +1,13 @@
  import { useApp } from '../context/AppContext'
+import { useCart } from '../context/CartContext'
 import  Btn  from '../components/Button'
 import { useNavigate } from "react-router-dom";
 
 
 
 export default function Cart() {
-  const { cart, cartTotal, removeFromCart, updateQty, placeOrder, setPage, user } = useApp();
+  const { user } = useApp();
+  const { cart, cartTotal, removeFromCart, updateQty } = useCart();
   const navigate = useNavigate();
 
   if (cart.length === 0) return (
@@ -65,8 +67,8 @@ export default function Cart() {
         </div>
       </div>
 
-      <Btn onClick={placeOrder} size="lg" style={{ width: "100%" }}>
-        {user ? "🚀 Place Order" : "🔐 Sign in to Order"}
+      <Btn onClick={() => user ? navigate('/checkout') : navigate('/auth')} size="lg" style={{ width: "100%" }}>
+        {user ? "🚀 Proceed to Checkout" : "🔐 Sign in to Order"}
       </Btn>
     </div>
   );

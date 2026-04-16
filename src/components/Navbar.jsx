@@ -1,4 +1,5 @@
 import { useApp  } from '../context/AppContext.jsx'
+import { useCart } from '../context/CartContext.jsx'
 import { useState } from "react";
 import  Btn  from './Button.jsx'
 import  Badge  from './Badge.jsx'
@@ -6,7 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 
 export default function Navbar() {
-  const { user, cart, cartCount,  logout, role } = useApp();
+  const { user, logout, role } = useApp();
+  const { cartCount } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
 

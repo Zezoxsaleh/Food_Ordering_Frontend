@@ -30,7 +30,7 @@ export default function Orders() {
       <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 32, marginBottom: 32 }}>My Orders</h1>
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {orders.map((o, i) => (
-          <div key={o.id} onClick={() => { setActiveOrder(o); setPage("tracking"); }} style={{
+          <div key={o.id} onClick={() => { setActiveOrder(o); navigate(`/tracking/${o.id}`); }} style={{
             background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)",
             padding: "20px 24px", cursor: "pointer", transition: "all 0.2s",
             animation: `fadeUp 0.4s ${i * 0.06}s ease both`,

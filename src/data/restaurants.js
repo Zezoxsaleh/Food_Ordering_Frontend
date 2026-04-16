@@ -3,6 +3,7 @@ export const RESTAURANTS = [  {
     id: 1, name: "Cairo Grill House", cuisine: "Egyptian", rating: 4.8, deliveryTime: "25–35", minOrder: 80,
     image: "/imgs/cairo-grill.png", coverColor: "#3d1a00", isOpen: true, badge: "Popular",
     description: "Authentic Egyptian street food elevated to restaurant quality.",
+    reviews: [],
     items: [
       { id: 101, name: "Koshary Deluxe",     price: 55,  category: "Mains",   Image: "/imgs/Koshary Deluxe.png", desc: "Lentils, rice, pasta with crispy onions & spiced tomato sauce" },
       { id: 102, name: "Hawawshi",           price: 75,  category: "Mains",   Image: "/imgs/Hawawshi.png", desc: "Spiced minced meat baked in crispy bread" },
@@ -16,6 +17,7 @@ export const RESTAURANTS = [  {
     id: 2, name: "Burger Republic", cuisine: "American", rating: 4.6, deliveryTime: "20–30", minOrder: 60,
     image: "/imgs/burger-republic.png", coverColor: "#1a0a00", isOpen: true, badge: "New",
     description: "Smash-style burgers crafted with premium Angus beef.",
+    reviews: [],
     items: [
       { id: 201, name: "Classic Smash",      price: 90,  category: "Burgers", Image: "/imgs/Classic Smash.png", desc: "Double smash patty, American cheese, pickles, special sauce" },
       { id: 202, name: "BBQ Ranch Melt",     price: 105, category: "Burgers", Image: "/imgs/BBQ Ranch Melt.png", desc: "Bacon, cheddar, caramelized onions, BBQ ranch" },
@@ -29,6 +31,7 @@ export const RESTAURANTS = [  {
     id: 3, name: "Sakura Sushi", cuisine: "Japanese", rating: 4.9, deliveryTime: "30–45", minOrder: 120,
     image: "/imgs/sakura-sushi.png", coverColor: "#001a0e", isOpen: true, badge: "Top Rated",
     description: "Edo-style sushi with sustainably sourced fish.",
+    reviews: [],
     items: [
       { id: 301, name: "Salmon Nigiri (2pc)", price: 85,  category: "Nigiri",  Image: "/imgs/Salmon Nigiri (2pc).png", desc: "Fresh Atlantic salmon over seasoned sushi rice" },
       { id: 302, name: "Dragon Roll",         price: 145, category: "Rolls",   Image: "/imgs/Dragon Roll.png", desc: "Shrimp tempura inside, avocado on top" },
@@ -42,6 +45,7 @@ export const RESTAURANTS = [  {
     id: 4, name: "Pizza Palazzo", cuisine: "Italian", rating: 4.5, deliveryTime: "25–40", minOrder: 70,
     image: "/imgs/pizza-palazzo.png", coverColor: "#1a001a", isOpen: false, badge: null,
     description: "Neapolitan-style pizzas baked in a wood-fired oven at 450°C.",
+    reviews: [],
     items: [
       { id: 401, name: "Margherita Verace",  price: 95,  category: "Pizzas",  Image: "/imgs/Margherita Verace.png", desc: "San Marzano tomato, fior di latte, fresh basil, EVOO" },
       { id: 402, name: "Diavola",            price: 115, category: "Pizzas",  Image: "/imgs/Diavola.png", desc: "Spicy Calabrian salami, smoked mozzarella, chili oil" },
