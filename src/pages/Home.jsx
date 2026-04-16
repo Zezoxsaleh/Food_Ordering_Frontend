@@ -10,10 +10,28 @@ export default function Home() {
       const navigate = useNavigate();
       const { setPage, setSelectedRestaurant } = useApp();
       const [search, setSearch] = useState("");
-      const [filter, setFilter] = useState("All");
+      const [cuisineFilter, setCuisineFilter] = useState("All");
+      const [categoryFilter, setCategoryFilter] = useState("All");
       const [restaurants, setRestaurants] = useState([]);
       const [loading, setLoading] = useState(true);
       const [error, setError] = useState(null);
+      const [currentSlide, setCurrentSlide] = useState(0);
+      
+      const offers = [
+        { image: "/imgs/Cairo Grill House menu special offer.png", title: "Cairo Grill House menu offer", restaurant: "Cairo Grill House" },
+        { image: "/imgs/Burger Republic menu special offer.png", title: "Burger Republic menu offer", restaurant: "Burger Republic" },
+        { image: "/imgs/Sakura Sushi menu special offer.png", title: "Sakura Sushi menu offer", restaurant: "Sakura Sushi" },
+        { image: "/imgs/Pizza Palazzo menu special offer.png", title: "Pizza Palazzo menu offer", restaurant: "Pizza Palazzo" },
+        { image: "/imgs/BBQ Ranch Melt offer.png", title: "BBQ Ranch Melt offer", restaurant: "Burger Republic" },
+        { image: "/imgs/Koshary Deluxe & Om Ali offer.png", title: "Koshary Deluxe & Om Ali", restaurant: "Cairo Grill House" },
+      ];
+      
+      useEffect(() => {
+        const interval = setInterval(() => {
+          setCurrentSlide((prev) => (prev + 1) % offers.length);
+        }, 4000);
+        return () => clearInterval(interval);
+      }, [offers.length]);
     
       useEffect(() => {
         const loadRestaurants = async () => {
@@ -31,71 +49,150 @@ export default function Home() {
       }, []);
     
       const cuisines = ["All", ...new Set(restaurants.map(r => r.cuisine))];
+      const categories = ["All", ...new Set(restaurants.flatMap(r => r.items.map(item => item.category)))];
       const filtered = restaurants.filter(r =>
         r.name.toLowerCase().includes(search.toLowerCase()) &&
-        (filter === "All" || r.cuisine === filter)
+        (cuisineFilter === "All" || r.cuisine === cuisineFilter) &&
+        (categoryFilter === "All" || r.items.some(item => item.category === categoryFilter))
       );
     
       return (
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "40px 24px" }}>
-          {/* Hero */}
-          <div style={{ textAlign: "center", marginBottom: 56, animation: "fadeUp 0.6s ease" }}>
-            <p style={{ color: "var(--amber)", fontFamily: "'DM Mono', monospace", fontSize: 12, letterSpacing: "0.15em", marginBottom: 12, textTransform: "uppercase" }}>
-              Order in Cairo
-            </p>
-            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(42px, 6vw, 72px)", fontWeight: 900, lineHeight: 1.1, marginBottom: 16 }}>
-              Great food,<br /><em style={{ color: "var(--amber)" }}>delivered fast.</em>
-            </h1>
-            <p style={{ color: "var(--text2)", fontSize: 17, maxWidth: 480, margin: "0 auto" }}>
-              Browse top restaurants and get fresh meals to your door.
-            </p>
+          {/* Hero & Offers */}
+          <div style={{ display: "flex", gap: 40, marginBottom: 56, alignItems: "center", animation: "fadeUp 0.6s ease" }}>
+            {/* Hero Text */}
+            <div style={{ flex: 1, textAlign: "left" }}>
+              <p style={{ color: "var(--amber)", fontFamily: "'DM Mono', monospace", fontSize: 12, letterSpacing: "0.15em", marginBottom: 12, textTransform: "uppercase" }}>
+                Order in Cairo
+              </p>
+              <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(42px, 6vw, 72px)", fontWeight: 900, lineHeight: 1.1, marginBottom: 16 }}>
+                Great food,<br /><em style={{ color: "var(--amber)" }}>delivered fast.</em>
+              </h1>
+              <p style={{ color: "var(--text2)", fontSize: 17, maxWidth: 480, margin: "0" }}>
+                Browse top restaurants and get fresh meals to your door.
+              </p>
+            </div>
+            
+            {/* Offers Slideshow */}
+            <div style={{ flex: 1, maxWidth: 500 }}>
+              <div style={{ position: "relative", borderRadius: "var(--radius)", overflow: "hidden", boxShadow: "0 8px 32px rgba(0,0,0,0.1)" }}>
+                <div style={{ 
+                  display: "flex", 
+                  transition: "transform 0.5s ease", 
+                  transform: `translateX(-${currentSlide * 100}%)` 
+                }}>
+                  {offers.map((offer, index) => (
+                    <div key={index} style={{ minWidth: "100%", position: "relative" }}>
+                      <img 
+                        src={offer.image} 
+                        alt={offer.title}
+                        style={{ width: "100%", height: 350, objectFit: "cover" }}
+                      />
+                      <div style={{ 
+                        position: "absolute", 
+                        bottom: 0, 
+                        left: 0, 
+                        right: 0, 
+                        background: "linear-gradient(transparent, rgba(0,0,0,0.8))",
+                        padding: "20px",
+                        color: "white"
+                      }}>
+                        <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{offer.title}</h3>
+                        <p style={{ margin: "4px 0 0 0", fontSize: 14, opacity: 0.9 }}>{offer.restaurant}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
+                {/* Navigation Dots */}
+                <div style={{ 
+                  position: "absolute", 
+                  bottom: 10, 
+                  left: "50%", 
+                  transform: "translateX(-50%)", 
+                  display: "flex", 
+                  gap: 8 
+                }}>
+                  {offers.map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setCurrentSlide(index)}
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: "50%",
+                        border: "none",
+                        background: currentSlide === index ? "var(--amber)" : "rgba(255,255,255,0.5)",
+                        cursor: "pointer",
+                        transition: "background 0.3s"
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
     
-          {/* Search + Filter */}
-          <div style={{ display: "flex", gap: 12, marginBottom: 40, flexWrap: "wrap", animation: "fadeUp 0.7s ease" }}>
-            <div style={{ flex: 1, minWidth: 240, position: "relative" }}>
-              <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", fontSize: 16, color: "var(--text3)" }}>🔍</span>
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search restaurants..."
-                style={{
-                  width: "100%", background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius)",
-                  color: "var(--text)", padding: "14px 16px 14px 42px", fontSize: 15, fontFamily: "'DM Sans', sans-serif",
-                  outline: "none", transition: "border-color 0.2s",
-                }}
+          {/* Search + Filters */}
+          <div style={{ display: "flex", gap: 12, marginBottom: 40, animation: "fadeUp 0.7s ease", alignItems: "flex-end" }}>
+            <div style={{ flex: 1, maxWidth: 480, position: "relative", display: "flex", flexDirection: "column" }}>
+              <label style={{ fontSize: 12, color: "var(--text2)", fontWeight: 500, marginBottom: 4 }}>Search:</label>
+              <div style={{ position: "relative" }}>
+                <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", fontSize: 16, color: "var(--text3)" }}>🔍</span>
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search restaurants..."
+                  style={{
+                    width: "100%", background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius)",
+                    color: "var(--text)", padding: "14px 16px 14px 42px", fontSize: 15, fontFamily: "'DM Sans', sans-serif",
+                    outline: "none", transition: "border-color 0.2s",
+                  }}
+                  onFocus={e => e.target.style.borderColor = "var(--amber)"}
+                  onBlur={e => e.target.style.borderColor = "var(--border)"}
+                />
+              </div>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", minWidth: 150 }}>
+              <label style={{ fontSize: 12, color: "var(--text2)", fontWeight: 500, marginBottom: 4 }}>Cuisine:</label>
+              <select value={cuisineFilter} onChange={e => setCuisineFilter(e.target.value)} style={{
+                width: "100%", background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius)",
+                color: "var(--text)", padding: "14px 16px", fontSize: 15, fontFamily: "'DM Sans', sans-serif",
+                outline: "none", transition: "border-color 0.2s", cursor: "pointer",
+              }}
                 onFocus={e => e.target.style.borderColor = "var(--amber)"}
                 onBlur={e => e.target.style.borderColor = "var(--border)"}
-              />
+              >
+                {cuisines.map(c => (
+                  <option key={c} value={c} style={{ background: "var(--bg2)", color: "var(--text)" }}>{c}</option>
+                ))}
+              </select>
             </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              {cuisines.map(c => (
-                <button key={c} onClick={() => setFilter(c)} style={{
-                  padding: "10px 16px", borderRadius: 8, fontSize: 14, fontWeight: 500, cursor: "pointer",
-                  fontFamily: "'DM Sans', sans-serif", transition: "all 0.2s",
-                  background: filter === c ? "var(--amber)" : "var(--bg2)",
-                  color: filter === c ? "#1a1200" : "var(--text2)",
-                  border: filter === c ? "1px solid var(--amber)" : "1px solid var(--border)",
-                }}>{c}</button>
-              ))}
+            <div style={{ display: "flex", flexDirection: "column", minWidth: 150 }}>
+              <label style={{ fontSize: 12, color: "var(--text2)", fontWeight: 500, marginBottom: 4 }}>Category:</label>
+              <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)} style={{
+                width: "100%", background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius)",
+                color: "var(--text)", padding: "14px 16px", fontSize: 15, fontFamily: "'DM Sans', sans-serif",
+                outline: "none", transition: "border-color 0.2s", cursor: "pointer",
+              }}
+                onFocus={e => e.target.style.borderColor = "var(--amber)"}
+                onBlur={e => e.target.style.borderColor = "var(--border)"}
+              >
+                {categories.map(c => (
+                  <option key={c} value={c} style={{ background: "var(--bg2)", color: "var(--text)" }}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div style={{ display: "flex", gap: 12, marginLeft: "auto" }}>
+              <div style={{ display: "flex", flexDirection: "column", padding: "12px 16px", background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", minWidth: 120, justifyContent: "center", alignItems: "center" }}>
+                <div style={{ fontSize: 20, fontWeight: 700, color: "var(--amber)" }}>{restaurants.length}</div>
+                <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 4 }}>Restaurants</div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", padding: "12px 16px", background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", minWidth: 120, justifyContent: "center", alignItems: "center" }}>
+                <div style={{ fontSize: 20, fontWeight: 700, color: "var(--amber)" }}>{restaurants.filter(r => r.isOpen).length}</div>
+                <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 4 }}>Open now</div>
+              </div>
             </div>
           </div>
     
-          {/* Stats bar */}
-          <div style={{
-            display: "flex", gap: 24, marginBottom: 40, padding: "16px 24px",
-            background: "var(--bg2)", borderRadius: "var(--radius)", border: "1px solid var(--border)",
-            animation: "fadeUp 0.8s ease",
-          }}>
-            {[
-              { label: "Restaurants", value: restaurants.length },
-              { label: "Open now", value: restaurants.filter(r => r.isOpen).length },
-              { label: "Avg delivery", value: "28 min" },
-              { label: "Happy customers", value: "12K+" },
-            ].map(s => (
-              <div key={s.label} style={{ flex: 1, textAlign: "center" }}>
-                <div style={{ fontSize: 22, fontWeight: 700, fontFamily: "'Playfair Display', serif", color: "var(--amber)" }}>{s.value}</div>
-                <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 2 }}>{s.label}</div>
-              </div>
-            ))}
-          </div>
+          
 
           {/* Restaurant grid */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 24 }}>

@@ -127,8 +127,10 @@ import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
           borderRadius: "var(--radius-lg)", padding: "32px 36px", marginBottom: 36,
           border: "1px solid var(--border)", display: "flex", alignItems: "center", gap: 24,
         }}>
-          <span style={{ fontSize: 72 }}><img src={restaurant.image} alt={restaurant.name} style={{ width: "40%", height: "40%", objectFit: "cover" }} /></span>
-          <div>
+          <div style={{ flexShrink: 0, width: 120, height: 120 }}>
+            <img src={restaurant.image} alt={restaurant.name} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "var(--radius)" }} />
+          </div>
+          <div style={{ flex: 1 }}>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 36, fontWeight: 900, marginBottom: 8 }}>{restaurant.name}</h1>
             <div style={{ display: "flex", gap: 16, fontSize: 14, color: "var(--text2)", flexWrap: "wrap" }}>
               <span>⭐ {displayRating}</span>
@@ -142,7 +144,31 @@ import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 24, marginBottom: 32 }}>
+      {/* Category filter */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 32, flexWrap: "wrap" }}>
+        {categories.map(cat => (
+          <button key={cat} onClick={() => setActiveCategory(cat)} style={{
+            padding: "8px 18px", borderRadius: 8, fontSize: 14, fontWeight: 500, cursor: "pointer",
+            fontFamily: "'DM Sans', sans-serif", transition: "all 0.2s",
+            background: activeCategory === cat ? "var(--amber)" : "var(--bg2)",
+            color: activeCategory === cat ? "#1a1200" : "var(--text2)",
+            border: activeCategory === cat ? "1px solid var(--amber)" : "1px solid var(--border)",
+          }}>{cat}</button>
+        ))}
+      </div>
+
+      {/* Items */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 16, marginBottom: 48 }}>
+        {filtered.map((item, i) => (
+          <MenuItem key={item.id} item={item} qtyInCart={cartItems[item.id] || 0}
+            onAdd={() => addToCart(restaurant.id, item)}
+            delay={i * 0.05}
+          />
+        ))}
+      </div>
+
+      {/* Reviews Section */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: 24, marginBottom: 32 }}>
         <div style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 16, marginBottom: 18, alignItems: "center" }}>
             <div>
@@ -197,29 +223,6 @@ import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
             ))
           )}
         </div>
-      </div>
-
-      {/* Category filter */}
-      <div style={{ display: "flex", gap: 8, marginBottom: 32, flexWrap: "wrap" }}>
-        {categories.map(cat => (
-          <button key={cat} onClick={() => setActiveCategory(cat)} style={{
-            padding: "8px 18px", borderRadius: 8, fontSize: 14, fontWeight: 500, cursor: "pointer",
-            fontFamily: "'DM Sans', sans-serif", transition: "all 0.2s",
-            background: activeCategory === cat ? "var(--amber)" : "var(--bg2)",
-            color: activeCategory === cat ? "#1a1200" : "var(--text2)",
-            border: activeCategory === cat ? "1px solid var(--amber)" : "1px solid var(--border)",
-          }}>{cat}</button>
-        ))}
-      </div>
-
-      {/* Items */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 16 }}>
-        {filtered.map((item, i) => (
-          <MenuItem key={item.id} item={item} qtyInCart={cartItems[item.id] || 0}
-            onAdd={() => addToCart(restaurant.id, item)}
-            delay={i * 0.05}
-          />
-        ))}
       </div>
     </div>
   );
