@@ -1,5 +1,6 @@
 import { useApp } from '../context/AppContext'
-import { RESTAURANTS } from '../data/restaurants'
+import { useState, useEffect } from 'react'
+import { fetchRestaurants } from '../utils/fakeApi'
 import  Btn  from '../components/Button'
 import  Badge  from '../components/Badge'
 import { useNavigate } from "react-router-dom";
@@ -8,13 +9,30 @@ import { useNavigate } from "react-router-dom";
 
 export default function Admin() {
   const { role } = useApp();
+  const [restaurants, setRestaurants] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadRestaurants = async () => {
+      try {
+        const data = await fetchRestaurants();
+        setRestaurants(data);
+      } catch (error) {
+        console.error('Failed to load restaurants:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadRestaurants();
+  }, []);
+
   if (role !== "admin") return <AccessDenied />;
 
   const stats = [
-    { label: "Total Restaurants", value: RESTAURANTS.length, icon: "🏪", color: "var(--amber)" },
-    { label: "Menu Items", value: RESTAURANTS.reduce((s, r) => s + r.items.length, 0), icon: "🍽️", color: "var(--green)" },
-    { label: "Active Now", value: RESTAURANTS.filter(r => r.isOpen).length, icon: "🟢", color: "#5b8dd9" },
-    { label: "Avg Rating", value: (RESTAURANTS.reduce((s, r) => s + r.rating, 0) / RESTAURANTS.length).toFixed(1), icon: "⭐", color: "#f5a623" },
+    { label: "Total Restaurants", value: restaurants.length, icon: "🏪", color: "var(--amber)" },
+    { label: "Menu Items", value: restaurants.reduce((s, r) => s + r.items.length, 0), icon: "🍽️", color: "var(--green)" },
+    { label: "Active Now", value: restaurants.filter(r => r.isOpen).length, icon: "🟢", color: "#5b8dd9" },
+    { label: "Avg Rating", value: restaurants.length > 0 ? (restaurants.reduce((s, r) => s + r.rating, 0) / restaurants.length).toFixed(1) : "0.0", icon: "⭐", color: "#f5a623" },
   ];
 
   return (
@@ -57,34 +75,40 @@ export default function Admin() {
               </tr>
             </thead>
             <tbody>
-              {RESTAURANTS.map((r, i) => (
-                <tr key={r.id} style={{ borderBottom: "1px solid var(--border)", transition: "background 0.15s" }}
-                  onMouseEnter={e => e.currentTarget.style.background = "var(--bg3)"}
-                  onMouseLeave={e => e.currentTarget.style.background = ""}
-                >
-                  <td style={{ padding: "14px 20px" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <span style={{ fontSize: 22 }}><img src={r.image} alt={r.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /></span>
-                      <div>
-                        <div style={{ fontWeight: 600, fontSize: 14 }}>{r.name}</div>
-                        <div style={{ fontSize: 12, color: "var(--text3)" }}>ID: {r.id}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td style={{ padding: "14px 20px", fontSize: 14, color: "var(--text2)" }}>{r.cuisine}</td>
-                  <td style={{ padding: "14px 20px" }}>
-                    <Badge color={r.isOpen ? "var(--green)" : "var(--text3)"}>{r.isOpen ? "Open" : "Closed"}</Badge>
-                  </td>   
-                  <td style={{ padding: "14px 20px", color: "var(--amber)", fontWeight: 600 }}>⭐ {r.rating}</td>
-                  <td style={{ padding: "14px 20px", fontSize: 14, color: "var(--text2)" }}>{r.items.length}</td>
-                  <td style={{ padding: "14px 20px" }}>
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <Btn variant="ghost" size="sm">Edit</Btn>
-                      <Btn variant="danger" size="sm">Delete</Btn>
-                    </div>
-                  </td>
+              {loading ? (
+                <tr>
+                  <td colSpan="6" style={{ padding: "40px", textAlign: "center" }}>Loading restaurants...</td>
                 </tr>
-              ))}
+              ) : (
+                restaurants.map((r, i) => (
+                  <tr key={r.id} style={{ borderBottom: "1px solid var(--border)", transition: "background 0.15s" }}
+                    onMouseEnter={e => e.currentTarget.style.background = "var(--bg3)"}
+                    onMouseLeave={e => e.currentTarget.style.background = ""}
+                  >
+                    <td style={{ padding: "14px 20px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <span style={{ fontSize: 22 }}><img src={r.image} alt={r.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /></span>
+                        <div>
+                          <div style={{ fontWeight: 600, fontSize: 14 }}>{r.name}</div>
+                          <div style={{ fontSize: 12, color: "var(--text3)" }}>ID: {r.id}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td style={{ padding: "14px 20px", fontSize: 14, color: "var(--text2)" }}>{r.cuisine}</td>
+                    <td style={{ padding: "14px 20px" }}>
+                      <Badge color={r.isOpen ? "var(--green)" : "var(--text3)"}>{r.isOpen ? "Open" : "Closed"}</Badge>
+                    </td>   
+                    <td style={{ padding: "14px 20px", color: "var(--amber)", fontWeight: 600 }}>⭐ {r.rating}</td>
+                    <td style={{ padding: "14px 20px", fontSize: 14, color: "var(--text2)" }}>{r.items.length}</td>
+                    <td style={{ padding: "14px 20px" }}>
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <Btn variant="ghost" size="sm">Edit</Btn>
+                        <Btn variant="danger" size="sm">Delete</Btn>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

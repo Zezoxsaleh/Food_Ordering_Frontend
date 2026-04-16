@@ -5,7 +5,7 @@ import { useApp } from '../context/AppContext'
 import { useCart } from '../context/CartContext'
 import  Badge   from '../components/Badge.jsx'
 import  Btn  from '../components/Button'
-import { RESTAURANTS } from '../data/restaurants'
+import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
 
  export default function Menu() {
   const { id } = useParams();
@@ -13,21 +13,32 @@ import { RESTAURANTS } from '../data/restaurants'
   const { addToCart, cart } = useCart();
   const navigate = useNavigate();
 
-  const restaurant = RESTAURANTS.find(r => r.id === Number(id));
-
+  const [restaurant, setRestaurant] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
   const [reviewError, setReviewError] = useState("");
-  const [reviews, setReviews] = useState(restaurant?.reviews || []);
+  const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
-    if (!restaurant) return;
-    setReviews(restaurant.reviews || []);
-  }, [restaurant]);
+    const loadRestaurant = async () => {
+      try {
+        const data = await fetchRestaurantById(id);
+        setRestaurant(data);
+        setReviews(data?.reviews || []);
+      } catch (error) {
+        console.error('Failed to load restaurant:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadRestaurant();
+  }, [id]);
 
   const userReview = user ? reviews.find(r => r.user === user.name) : null;
 
+  if (loading) return <div style={{ textAlign: "center", padding: "40px" }}>Loading restaurant...</div>;
   if (!restaurant) return <div>Restaurant not found</div>;
 
   const categories = ["All", ...new Set(restaurant.items.map(i => i.category))];
@@ -38,7 +49,7 @@ import { RESTAURANTS } from '../data/restaurants'
     ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
     : restaurant.rating;
 
-  const handleSubmitReview = () => {
+  const handleSubmitReview = async () => {
     if (!user) {
       navigate("/auth");
       return;
@@ -60,12 +71,16 @@ import { RESTAURANTS } from '../data/restaurants'
       date: new Date().toLocaleDateString(),
     };
 
-    const updatedReviews = [...reviews, nextReview];
-    restaurant.reviews = updatedReviews;
-    setReviews(updatedReviews);
-    setReviewText("");
-    setReviewRating(5);
-    setReviewError("");
+    try {
+      const updatedReviews = await submitReview(restaurant.id, nextReview);
+      setReviews(updatedReviews);
+      setReviewText("");
+      setReviewRating(5);
+      setReviewError("");
+    } catch (error) {
+      console.error('Failed to submit review:', error);
+      setReviewError("Failed to submit review. Please try again.");
+    }
   };
 
   return (

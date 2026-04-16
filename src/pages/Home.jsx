@@ -1,8 +1,9 @@
 
 import { useApp } from '../context/AppContext'
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { RESTAURANTS } from '../data/restaurants'
 import { useNavigate } from "react-router-dom";
+import { fetchRestaurants } from '../utils/fakeApi'
 
 
 export default function Home() {
@@ -10,9 +11,25 @@ export default function Home() {
       const { setPage, setSelectedRestaurant } = useApp();
       const [search, setSearch] = useState("");
       const [filter, setFilter] = useState("All");
+      const [restaurants, setRestaurants] = useState([]);
+      const [loading, setLoading] = useState(true);
     
-      const cuisines = ["All", ...new Set(RESTAURANTS.map(r => r.cuisine))];
-      const filtered = RESTAURANTS.filter(r =>
+      useEffect(() => {
+        const loadRestaurants = async () => {
+          try {
+            const data = await fetchRestaurants();
+            setRestaurants(data);
+          } catch (error) {
+            console.error('Failed to load restaurants:', error);
+          } finally {
+            setLoading(false);
+          }
+        };
+        loadRestaurants();
+      }, []);
+    
+      const cuisines = ["All", ...new Set(restaurants.map(r => r.cuisine))];
+      const filtered = restaurants.filter(r =>
         r.name.toLowerCase().includes(search.toLowerCase()) &&
         (filter === "All" || r.cuisine === filter)
       );
@@ -66,8 +83,8 @@ export default function Home() {
             animation: "fadeUp 0.8s ease",
           }}>
             {[
-              { label: "Restaurants", value: RESTAURANTS.length },
-              { label: "Open now", value: RESTAURANTS.filter(r => r.isOpen).length },
+              { label: "Restaurants", value: restaurants.length },
+              { label: "Open now", value: restaurants.filter(r => r.isOpen).length },
               { label: "Avg delivery", value: "28 min" },
               { label: "Happy customers", value: "12K+" },
             ].map(s => (
@@ -77,14 +94,18 @@ export default function Home() {
               </div>
             ))}
           </div>
-    
+
           {/* Restaurant grid */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 24 }}>
-            {filtered.map((r, i) => (
-              <RestaurantCard key={r.id} restaurant={r} delay={i * 0.08}
-                onClick={() => navigate(`/menu/${r.id}`)}
-              />
-            ))}
+            {loading ? (
+              <div style={{ textAlign: "center", padding: "40px" }}>Loading restaurants...</div>
+            ) : (
+              filtered.map((r, i) => (
+                <RestaurantCard key={r.id} restaurant={r} delay={i * 0.08}
+                  onClick={() => navigate(`/menu/${r.id}`)}
+                />
+              ))
+            )}
           </div>
         </div>
       );

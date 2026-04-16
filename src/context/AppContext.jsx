@@ -17,6 +17,24 @@ export function AppProvider({ children }) {
   const toastTimer = useRef(null);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (user) {
+      loadOrders();
+    } else {
+      setOrders([]);
+    }
+  }, [user]);
+
+  const loadOrders = async () => {
+    if (!user) return;
+    try {
+      const userOrders = await fetchOrders(user.email);
+      setOrders(userOrders);
+    } catch (error) {
+      console.error('Failed to load orders:', error);
+    }
+  };
+
   const showToast = (msg, type = "success") => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     setToast({ msg, type });
@@ -37,7 +55,7 @@ export function AppProvider({ children }) {
     navigate("/"); showToast("Logged out successfully");
   };
 
-  const placeOrder = (cart, cartTotal, customerInfo = {}) => {
+  const placeOrder = async (cart, cartTotal, customerInfo = {}) => {
     if (!user) { navigate("/auth"); return; }
     if (cart.length === 0) return;
     const order = {
@@ -51,24 +69,33 @@ export function AppProvider({ children }) {
       placedAt: new Date().toLocaleTimeString(),
       customerInfo,
     };
-    setOrders(prev => [order, ...prev]);
-    setActiveOrder(order);
-    // Note: setCart([]) will be handled in CartContext
-    navigate(`/tracking/${order.id}`);
-    showToast("Order placed! 🎉 Tracking live.");
+    try {
+      const updatedOrders = await saveOrder(user.email, order);
+      setOrders(updatedOrders);
+      setActiveOrder(order);
+      // Note: setCart([]) will be handled in CartContext
+      navigate(`/tracking/${order.id}`);
+      showToast("Order placed! 🎉 Tracking live.");
 
-    // Simulate status progression
-    let idx = 0;
-    const interval = setInterval(() => {
-      idx++;
-      if (idx >= STATUS_FLOW.length) { clearInterval(interval); return; }
-      setOrders(prev => prev.map(o =>
-        o.id === order.id ? { ...o, status: STATUS_FLOW[idx], statusIndex: idx } : o
-      ));
-      setActiveOrder(prev => prev && prev.id === order.id
-        ? { ...prev, status: STATUS_FLOW[idx], statusIndex: idx } : prev
-      );
-    }, 5000);
+      // Simulate status progression
+      let idx = 0;
+      const interval = setInterval(async () => {
+        idx++;
+        if (idx >= STATUS_FLOW.length) { clearInterval(interval); return; }
+        try {
+          const updated = await updateOrderStatus(user.email, order.id, STATUS_FLOW[idx]);
+          setOrders(updated);
+          setActiveOrder(prev => prev && prev.id === order.id
+            ? { ...prev, status: STATUS_FLOW[idx], statusIndex: idx } : prev
+          );
+        } catch (error) {
+          console.error('Failed to update order status:', error);
+        }
+      }, 5000);
+    } catch (error) {
+      console.error('Failed to place order:', error);
+      showToast("Failed to place order. Please try again.", "error");
+    }
   };
 
   return (

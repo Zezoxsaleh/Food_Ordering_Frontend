@@ -1,14 +1,35 @@
 import { useApp } from '../context/AppContext'
-import { RESTAURANTS } from '../data/restaurants'
+import { useState, useEffect } from 'react'
+import { fetchRestaurants } from '../utils/fakeApi'
 import  Btn  from '../components/Button'
 import  Badge  from '../components/Badge'
 import { useNavigate } from "react-router-dom";
 
 export default function Owner() {
   const { role } = useApp();
+  const [restaurant, setRestaurant] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadRestaurant = async () => {
+      try {
+        const data = await fetchRestaurants();
+        setRestaurant(data[0]); // demo - first restaurant
+      } catch (error) {
+        console.error('Failed to load restaurant:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadRestaurant();
+  }, []);
 
   if (role !== "owner") return <AccessDenied />;
-  const r = RESTAURANTS[0]; // demo
+
+  if (loading) return <div style={{ textAlign: "center", padding: "40px" }}>Loading restaurant...</div>;
+  if (!restaurant) return <div>Restaurant not found</div>;
+
+  const r = restaurant;
 
   return (
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px" }}>
