@@ -30,12 +30,14 @@ import { useNavigate } from "react-router-dom";
         }}>← Back to Restaurants</button>
 
         <div style={{
-          background: `linear-gradient(135deg, ${restaurant.coverColor} 0%, var(--bg2) 100%)`,
+          position: "relative", overflow: "hidden", minHeight: 240,
           borderRadius: "var(--radius-lg)", padding: "32px 36px", marginBottom: 36,
-          border: "1px solid var(--border)", display: "flex", alignItems: "center", gap: 24,
+          border: "1px solid var(--border)", display: "flex", alignItems: "flex-end",
+          background: restaurant.coverColor,
         }}>
-          <span style={{ fontSize: 72 }}><img src={restaurant.image} alt={restaurant.name} style={{ width: "40%", height: "40%", objectFit: "cover" }} /></span>
-          <div>
+          <img src={restaurant.image} alt={restaurant.name} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 65%" }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(10,8,6,0.88) 0%, rgba(10,8,6,0.55) 55%, rgba(10,8,6,0.15) 100%)" }} />
+          <div style={{ position: "relative", zIndex: 1, maxWidth: 560 }}>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 36, fontWeight: 900, marginBottom: 8 }}>{restaurant.name}</h1>
             <div style={{ display: "flex", gap: 16, fontSize: 14, color: "var(--text2)", flexWrap: "wrap" }}>
               <span>⭐ {restaurant.rating}</span>
@@ -62,7 +64,7 @@ import { useNavigate } from "react-router-dom";
       </div>
 
       {/* Items */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(320px, 100%), 1fr))", gap: 16 }}>
         {filtered.map((item, i) => (
           <MenuItem key={item.id} item={item} qtyInCart={cartItems[item.id] || 0}
             onAdd={() => addToCart(restaurant.id, item)}

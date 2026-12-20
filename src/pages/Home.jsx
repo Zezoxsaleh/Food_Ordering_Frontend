@@ -58,7 +58,7 @@ export default function Home() {
           </div>
     
           {/* Stats bar */}
-          <div style={{
+          <div className="stats-bar" style={{
             display: "flex", gap: 24, marginBottom: 40, padding: "16px 24px",
             background: "var(--bg2)", borderRadius: "var(--radius)", border: "1px solid var(--border)",
             animation: "fadeUp 0.8s ease",
@@ -70,7 +70,7 @@ export default function Home() {
               { label: "Happy customers", value: "12K+" },
             ].map(s => (
               <div key={s.label} style={{ flex: 1, textAlign: "center" }}>
-                <div style={{ fontSize: 22, fontWeight: 700, fontFamily: "'Playfair Display', serif", color: "var(--amber)" }}>{s.value}</div>
+                <div style={{ fontSize: 22, fontWeight: 700, whiteSpace: "nowrap", fontFamily: "'Playfair Display', serif", color: "var(--amber)" }}>{s.value}</div>
                 <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 2 }}>{s.label}</div>
               </div>
             ))}

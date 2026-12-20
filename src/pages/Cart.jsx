@@ -32,7 +32,7 @@ export default function Cart() {
   <img
     src={item.Image}
     alt={item.name}
-    style={{ width: 100, height: 100, objectFit: "cover", borderRadius: 8 }}
+    style={{ width: 72, height: 72, objectFit: "cover", borderRadius: 8, display: "block" }}
   />
 ) : (
   <span style={{ fontSize: 40 }}>{item.emoji}</span>

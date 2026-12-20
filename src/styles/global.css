@@ -81,3 +81,19 @@
   /* Utility */
   .mono { font-family: 'DM Mono', monospace; }
 
+
+  img { max-width: 100%; }
+
+  /* Small screens: keep the navbar and stats bar inside the viewport */
+  @media (max-width: 640px) {
+    .nav-inner { gap: 10px !important; }
+    .nav-links { gap: 0 !important; }
+    .nav-links button { padding: 8px 6px !important; font-size: 13px !important; white-space: nowrap; }
+    .nav-home-link { display: none !important; }
+    .stats-bar {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 12px !important;
+      padding: 16px !important;
+    }
+  }
