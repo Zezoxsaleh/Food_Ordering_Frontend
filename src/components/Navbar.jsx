@@ -25,7 +25,7 @@ export default function Navbar() {
         background: "rgba(17,16,16,0.92)", backdropFilter: "blur(20px)",
         borderBottom: "1px solid var(--border)", padding: "0 24px",
       }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", alignItems: "center", height: 64, gap: 32 }}>
+        <div className="nav-inner" style={{ maxWidth: 1200, margin: "0 auto", display: "flex", alignItems: "center", height: 64, gap: 32 }}>
           {/* Logo */}
           <div onClick={() => navigate("/")} style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ fontSize: 28 }}>🍽️</span>
@@ -35,11 +35,11 @@ export default function Navbar() {
           </div>
   
           {/* Nav links */}
-          <div style={{ display: "flex", gap: 4, flex: 1 }}>
+          <div className="nav-links" style={{ display: "flex", gap: 4, flex: 1 }}>
             {navItems.map(item => (
-              <button key={item.id} onClick={() => navigate(`/${item.id}`)} style={{
-                background: location.pathname  === item.id ? "var(--amber-glow)" : "transparent",
-                border: "none", color: location.pathname === item.id ? "var(--amber)" : "var(--text2)",
+              <button key={item.id} className={item.id === "home" ? "nav-home-link" : undefined} onClick={() => navigate(item.path)} style={{
+                background: location.pathname === item.path ? "var(--amber-glow)" : "transparent",
+                border: "none", color: location.pathname === item.path ? "var(--amber)" : "var(--text2)",
                 padding: "8px 16px", borderRadius: 8, cursor: "pointer", fontSize: 14, fontWeight: 500,
                 fontFamily: "'DM Sans', sans-serif", transition: "all 0.2s",
               }}>{item.label}</button>
@@ -100,7 +100,7 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <Btn onClick={() => navigate("/auth")} size="sm">
+              <Btn onClick={() => navigate("/auth")} size="sm" style={{ whiteSpace: "nowrap" }}>
   Sign in
 </Btn>
             )}

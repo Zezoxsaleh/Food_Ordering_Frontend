@@ -70,16 +70,13 @@ export default function Tracking() {
       <div style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", padding: "20px 24px", marginBottom: 20 }}>
         <h3 style={{ marginBottom: 16, fontFamily: "'Playfair Display', serif" }}>Order Summary</h3>
         {selected.items.map(item => (
-          <div key={item.id} style={{ display: "flex", justifyContent: "space-between", marginBottom: 10, fontSize: 14 }}>
-            <span>{item.Image ? (
-  <img
-    src={item.Image}
-    alt={item.name}
-    style={{ width: 100, height: 100, objectFit: "cover", borderRadius: 8 }}
-  />
-) : (
-  <span style={{ fontSize: 40 }}>{item.emoji}</span>
-)} {item.name} × {item.qty}</span>
+          <div key={item.id} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10, fontSize: 14 }}>
+            {item.Image ? (
+              <img src={item.Image} alt={item.name} style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 8, display: "block", flexShrink: 0 }} />
+            ) : (
+              <span style={{ fontSize: 28 }}>{item.emoji}</span>
+            )}
+            <span style={{ flex: 1 }}>{item.name} × {item.qty}</span>
             <span style={{ color: "var(--amber)", fontWeight: 600 }}>{item.price * item.qty} EGP</span>
           </div>
         ))}

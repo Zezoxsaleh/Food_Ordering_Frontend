@@ -12,8 +12,8 @@ export default function Owner() {
 
   return (
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 40 }}>
-        <span style={{ fontSize: 40 }}><img src={r.image} alt={r.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /></span>
+      <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 40, flexWrap: "wrap" }}>
+        <img src={r.image} alt={r.name} style={{ width: 84, height: 84, objectFit: "cover", borderRadius: 16, display: "block", flexShrink: 0 }} />
         <div>
           <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 30 }}>{r.name}</h1>
           <div style={{ display: "flex", gap: 10, marginTop: 6 }}>
@@ -47,7 +47,7 @@ export default function Owner() {
   <img
     src={item.Image}
     alt={item.name}
-    style={{ width: 100, height: 100, objectFit: "cover", borderRadius: 8 }}
+    style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 8, display: "block" }}
   />
 ) : (
   <span style={{ fontSize: 40 }}>{item.emoji}</span>
