@@ -1,75 +1,60 @@
-<<<<<<< HEAD
-# Getting Started with Create React App
+# Food Ordering Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A food-ordering web app frontend built with React. Browse restaurants, explore
+menus, add dishes to a cart, place an order, and watch its delivery status
+progress — with separate views for customers, restaurant owners, and admins.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Home** — search restaurants and filter by cuisine
+- **Menu** — per-restaurant menu with categories and prices
+- **Cart** — add/remove items, adjust quantities, one restaurant per cart
+- **Orders & Tracking** — order history and a live status timeline
+  (Placed → Confirmed → Preparing → On the way → Delivered)
+- **Auth** — login/register with a selectable role (customer, owner, admin)
+- **Owner** — restaurant dashboard view for the owner role
+- **Admin** — platform overview for the admin role
 
-### `npm start`
+## Tech stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- React 19 + React Router 7 (Create React App / react-scripts 5)
+- React Context for app state (`src/context/AppContext.jsx`)
+- Plain CSS with custom properties (`src/styles/global.css`)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Getting started
 
-### `npm test`
+```bash
+npm install
+npm start
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Open http://localhost:3000 in your browser.
 
-### `npm run build`
+Other scripts:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm test        # run tests
+npm run build   # production build into build/
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Project structure
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```
+public/
+  imgs/            restaurant and dish images (WebP)
+src/
+  App.jsx          routes
+  components/      Navbar, Toast, Badge, Button, Input
+  context/         AppContext — user, cart, orders, toasts
+  data/            restaurants.js — restaurant and menu data
+  pages/           Home, Menu, Cart, Orders, Tracking, Auth, Admin, Owner
+  styles/          global.css
+```
 
-### `npm run eject`
+## Notes
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
-=======
-# frontend project
-food ordering system
->>>>>>> 95d0bc7d2959cce4808a6292d23ee41d02562b68
+This is a frontend prototype: restaurant/menu data is local mock data in
+`src/data/restaurants.js`, state is kept in memory (a refresh resets the cart
+and login), authentication is simulated, and order tracking advances on a
+timer. Connecting a real backend would replace the mock data and the simulated
+auth/tracking in `AppContext`.

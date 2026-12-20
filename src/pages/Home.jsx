@@ -1,5 +1,4 @@
 
-import { useApp } from '../context/AppContext'
 import { useState } from "react";
 import { RESTAURANTS } from '../data/restaurants'
 import { useNavigate } from "react-router-dom";
@@ -7,7 +6,6 @@ import { useNavigate } from "react-router-dom";
 
 export default function Home() {
       const navigate = useNavigate();
-      const { setPage, setSelectedRestaurant } = useApp();
       const [search, setSearch] = useState("");
       const [filter, setFilter] = useState("All");
     
