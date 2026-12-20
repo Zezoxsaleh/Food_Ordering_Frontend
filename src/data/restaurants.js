@@ -1,6 +1,6 @@
 // data/restaurants.js
 export const RESTAURANTS = [  {
-    id: 1, name: "Cairo Grill House", cuisine: "Egyptian", rating: 4.8, deliveryTime: "25–35", minOrder: 80,
+    id: 1, name: "Cairo Grill House", area: "Zamalek", lat: 30.0609, lng: 31.2194, cuisine: "Egyptian", rating: 4.8, deliveryTime: "25–35", minOrder: 80,
     image: "/imgs/cairo-grill.webp", coverColor: "#3d1a00", isOpen: true, badge: "Popular",
     description: "Authentic Egyptian street food elevated to restaurant quality.",
     items: [
@@ -13,7 +13,7 @@ export const RESTAURANTS = [  {
     ]
   },
   {
-    id: 2, name: "Burger Republic", cuisine: "American", rating: 4.6, deliveryTime: "20–30", minOrder: 60,
+    id: 2, name: "Burger Republic", area: "Nasr City", lat: 30.0511, lng: 31.3656, cuisine: "American", rating: 4.6, deliveryTime: "20–30", minOrder: 60,
     image: "/imgs/burger-republic.webp", coverColor: "#1a0a00", isOpen: true, badge: "New",
     description: "Smash-style burgers crafted with premium Angus beef.",
     items: [
@@ -26,7 +26,7 @@ export const RESTAURANTS = [  {
     ]
   },
   {
-    id: 3, name: "Sakura Sushi", cuisine: "Japanese", rating: 4.9, deliveryTime: "30–45", minOrder: 120,
+    id: 3, name: "Sakura Sushi", area: "Maadi", lat: 29.9602, lng: 31.2569, cuisine: "Japanese", rating: 4.9, deliveryTime: "30–45", minOrder: 120,
     image: "/imgs/sakura-sushi.webp", coverColor: "#001a0e", isOpen: true, badge: "Top Rated",
     description: "Edo-style sushi with sustainably sourced fish.",
     items: [
@@ -39,7 +39,7 @@ export const RESTAURANTS = [  {
     ]
   },
   {
-    id: 4, name: "Pizza Palazzo", cuisine: "Italian", rating: 4.5, deliveryTime: "25–40", minOrder: 70,
+    id: 4, name: "Pizza Palazzo", area: "Heliopolis", lat: 30.0875, lng: 31.3225, cuisine: "Italian", rating: 4.5, deliveryTime: "25–40", minOrder: 70,
     image: "/imgs/pizza-palazzo.webp", coverColor: "#1a001a", isOpen: false, badge: null,
     description: "Neapolitan-style pizzas baked in a wood-fired oven at 450°C.",
     items: [

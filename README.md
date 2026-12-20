@@ -6,7 +6,7 @@ progress — with separate views for customers, restaurant owners, and admins.
 
 ## Features
 
-- **Home** — search restaurants and filter by cuisine
+- **Home** — search restaurants, filter by cuisine, sort by rating / delivery time / price, and switch between grid and map view (stylized Cairo map with demo locations)
 - **Menu** — per-restaurant menu with categories and prices
 - **Cart** — add/remove items, adjust quantities, one restaurant per cart
 - **Orders & Tracking** — order history and a live status timeline
