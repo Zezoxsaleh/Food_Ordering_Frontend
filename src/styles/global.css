@@ -83,6 +83,7 @@
 
 
   img { max-width: 100%; }
+  .card-meta span { white-space: nowrap; }
 
   /* Small screens: keep the navbar and stats bar inside the viewport */
   @media (max-width: 640px) {
@@ -90,6 +91,7 @@
     .nav-links { gap: 0 !important; }
     .nav-links button { padding: 8px 6px !important; font-size: 13px !important; white-space: nowrap; }
     .nav-home-link { display: none !important; }
+    .map-pin-name { display: none; }
     .stats-bar {
       display: grid !important;
       grid-template-columns: 1fr 1fr;
