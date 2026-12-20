@@ -70,7 +70,6 @@ export default function Owner() {
 }
 
 function AccessDenied() {
-  const { setPage } = useApp();
   const navigate = useNavigate();
   return (
     <div style={{ maxWidth: 500, margin: "80px auto", padding: 24, textAlign: "center" }}>

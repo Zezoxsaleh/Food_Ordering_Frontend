@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 
 export default function Cart() {
-  const { cart, cartTotal, removeFromCart, updateQty, placeOrder, setPage, user } = useApp();
+  const { cart, cartTotal, removeFromCart, updateQty, placeOrder, user } = useApp();
   const navigate = useNavigate();
 
   if (cart.length === 0) return (
