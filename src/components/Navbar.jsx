@@ -1,4 +1,5 @@
 import { useApp  } from '../context/AppContext.jsx'
+import { useCart } from '../context/CartContext.jsx'
 import { useState } from "react";
 import  Btn  from './Button.jsx'
 import  Badge  from './Badge.jsx'
@@ -6,14 +7,16 @@ import { useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 
 export default function Navbar() {
-  const { user, cartCount, logout, role } = useApp();
+  const { user, logout, role } = useApp();
+  const { cartCount } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [menuOpen, setMenuOpen] = useState(false);
   
     const navItems = [
-      { id: "home", label: "Restaurants", path: "/" },
+      { id: "", label: "Restaurants", path: "/" },
+      { id: "favorites", label: "❤️ Favorites", path: "/favorites" },
       { id: "orders", label: "My Orders", path: "/orders" },
       ...(role === "admin" ? [{ id: "admin", label: "Admin", path: "/admin" }] : []),
       ...(role === "owner" ? [{ id: "owner", label: "My Restaurant", path: "/owner" }] : []),
@@ -37,7 +40,7 @@ export default function Navbar() {
           {/* Nav links */}
           <div className="nav-links" style={{ display: "flex", gap: 4, flex: 1 }}>
             {navItems.map(item => (
-              <button key={item.id} className={item.id === "home" ? "nav-home-link" : undefined} onClick={() => navigate(item.path)} style={{
+              <button key={item.id} className={item.path === "/" ? "nav-home-link" : item.path === "/favorites" ? "nav-fav-link" : undefined} onClick={() => navigate(item.path)} style={{
                 background: location.pathname === item.path ? "var(--amber-glow)" : "transparent",
                 border: "none", color: location.pathname === item.path ? "var(--amber)" : "var(--text2)",
                 padding: "8px 16px", borderRadius: 8, cursor: "pointer", fontSize: 14, fontWeight: 500,

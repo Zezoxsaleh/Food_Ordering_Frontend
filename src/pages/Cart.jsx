@@ -1,11 +1,13 @@
  import { useApp } from '../context/AppContext'
+import { useCart } from '../context/CartContext'
 import  Btn  from '../components/Button'
 import { useNavigate } from "react-router-dom";
 
 
 
 export default function Cart() {
-  const { cart, cartTotal, removeFromCart, updateQty, placeOrder, user } = useApp();
+  const { user } = useApp();
+  const { cart, cartTotal, removeFromCart, updateQty } = useCart();
   const navigate = useNavigate();
 
   if (cart.length === 0) return (
@@ -28,9 +30,9 @@ export default function Cart() {
             background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius)",
             padding: "16px 20px", display: "flex", alignItems: "center", gap: 16,
           }}>
-            <span style={{ fontSize: 32 }}>{item.Image ? (
+            <span style={{ fontSize: 32 }}>{item.image ? (
   <img
-    src={item.Image}
+    src={item.image}
     alt={item.name}
     style={{ width: 72, height: 72, objectFit: "cover", borderRadius: 8, display: "block" }}
   />
@@ -65,8 +67,8 @@ export default function Cart() {
         </div>
       </div>
 
-      <Btn onClick={placeOrder} size="lg" style={{ width: "100%" }}>
-        {user ? "🚀 Place Order" : "🔐 Sign in to Order"}
+      <Btn onClick={() => user ? navigate('/checkout') : navigate('/auth')} size="lg" style={{ width: "100%" }}>
+        {user ? "🚀 Proceed to Checkout" : "🔐 Sign in to Order"}
       </Btn>
     </div>
   );

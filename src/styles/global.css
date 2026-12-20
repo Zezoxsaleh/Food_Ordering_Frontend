@@ -74,6 +74,14 @@
     from { transform: translateX(120%); opacity: 0; }
     to   { transform: translateX(0);   opacity: 1; }
   }
+  @keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to   { transform: translateX(0);   opacity: 1; }
+  }
+  @keyframes slideOutRight {
+    from { transform: translateX(0);   opacity: 1; }
+    to   { transform: translateX(100%); opacity: 0; }
+  }
 
   .fade-up  { animation: fadeUp  0.5s ease both; }
   .fade-in  { animation: fadeIn  0.4s ease both; }
@@ -90,8 +98,9 @@
     .nav-inner { gap: 10px !important; }
     .nav-links { gap: 0 !important; }
     .nav-links button { padding: 8px 6px !important; font-size: 13px !important; white-space: nowrap; }
-    .nav-home-link { display: none !important; }
+    .nav-home-link, .nav-fav-link { display: none !important; }
     .map-pin-name { display: none; }
+    .home-hero { flex-direction: column; align-items: stretch !important; gap: 24px !important; }
     .stats-bar {
       display: grid !important;
       grid-template-columns: 1fr 1fr;

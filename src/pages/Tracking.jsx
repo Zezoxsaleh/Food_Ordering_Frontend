@@ -1,22 +1,50 @@
 
 import { useApp } from '../context/AppContext'
-import { STATUS_COLORS, STATUS_FLOW ,STATUS_EMOJI} from '../data/restaurants'
+import { useNotification } from '../context/NotificationContext'
+import { STATUS_COLORS, STATUS_FLOW, STATUS_EMOJI, STATUS_LABELS } from '../data/restaurants'
 
 import  Badge   from '../components/Badge.jsx'
 import  Btn   from '../components/Button.jsx'
+import { useNavigate } from "react-router-dom";
 export default function Tracking() {
   const { orders, activeOrder, setActiveOrder, setPage } = useApp();
+  const { showSuccess, showInfo } = useNotification();
   const selected = activeOrder || orders[0];
-
+  const navigate = useNavigate();
   if (!selected) return (
     <div style={{ maxWidth: 600, margin: "80px auto", padding: "0 24px", textAlign: "center" }}>
       <div style={{ fontSize: 80, marginBottom: 20 }}>📦</div>
       <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, marginBottom: 12 }}>No active orders</h2>
-      <Btn onClick={() => setPage("home")}>Order Now</Btn>
+      <Btn onClick={() => navigate(`/`)}>Order Now</Btn>
     </div>
   );
 
   const si = selected.statusIndex || STATUS_FLOW.indexOf(selected.status);
+
+  const simulateStatusProgress = () => {
+    const currentIndex = STATUS_FLOW.indexOf(selected.status);
+    if (currentIndex < STATUS_FLOW.length - 1) {
+      const nextStatus = STATUS_FLOW[currentIndex + 1];
+      // In a real app, this would update the order status on the server
+      // For demo purposes, we'll just show the notification
+      switch (nextStatus) {
+        case 'confirmed':
+          showSuccess('Order confirmed ✅');
+          break;
+        case 'preparing':
+          showInfo('Preparing your food 🍳');
+          break;
+        case 'on_the_way':
+          showInfo('On the way 🚴‍♂️');
+          break;
+        case 'delivered':
+          showSuccess('Delivered 🎉');
+          break;
+        default:
+          showInfo(`Status updated to ${STATUS_LABELS[nextStatus] || nextStatus}`);
+      }
+    }
+  };
 
   return (
     <div style={{ maxWidth: 700, margin: "0 auto", padding: "40px 24px", animation: "fadeUp 0.5s ease" }}>
@@ -34,10 +62,10 @@ export default function Tracking() {
           <div>
             <div style={{ fontSize: 13, color: "var(--text3)", marginBottom: 4 }}>Current status</div>
             <div style={{ fontSize: 24, fontWeight: 700, color: STATUS_COLORS[selected.status], fontFamily: "'Playfair Display', serif" }}>
-              {selected.status}
+              {STATUS_LABELS[selected.status] || selected.status}
             </div>
           </div>
-          {selected.status !== "Delivered" && (
+          {selected.status !== "delivered" && (
             <div style={{ marginLeft: "auto", width: 20, height: 20, borderRadius: "50%", border: `3px solid ${STATUS_COLORS[selected.status]}`, borderTopColor: "transparent", animation: "spin 1s linear infinite" }} />
           )}
         </div>
@@ -64,6 +92,19 @@ export default function Tracking() {
             <div style={{ height: "100%", background: STATUS_COLORS[selected.status], transition: "width 1s ease", width: `${(si / (STATUS_FLOW.length - 1)) * 100}%` }} />
           </div>
         </div>
+
+        {/* Demo: Simulate next status */}
+        {selected.status !== "delivered" && (
+          <div style={{ marginTop: 20, paddingTop: 20, borderTop: "1px solid var(--border)" }}>
+            <Btn
+              onClick={simulateStatusProgress}
+              size="sm"
+              style={{ background: "var(--bg3)", border: "1px solid var(--border)" }}
+            >
+              🚀 Simulate Next Status (Demo)
+            </Btn>
+          </div>
+        )}
       </div>
 
       {/* Order items */}
@@ -71,8 +112,8 @@ export default function Tracking() {
         <h3 style={{ marginBottom: 16, fontFamily: "'Playfair Display', serif" }}>Order Summary</h3>
         {selected.items.map(item => (
           <div key={item.id} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10, fontSize: 14 }}>
-            {item.Image ? (
-              <img src={item.Image} alt={item.name} style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 8, display: "block", flexShrink: 0 }} />
+            {item.image ? (
+              <img src={item.image} alt={item.name} style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 8, display: "block", flexShrink: 0 }} />
             ) : (
               <span style={{ fontSize: 28 }}>{item.emoji}</span>
             )}

@@ -1,26 +1,47 @@
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { useApp } from '../context/AppContext'
+import { useNotification } from '../context/NotificationContext'
 import  Btn  from '../components/Button'
 import  Input  from '../components/Input'
 import { useNavigate } from "react-router-dom";
 
 export default function Auth() {
   const { login } = useApp();
-  const navigate = useNavigate();
-  const [tab, setTab]     = useState("login");
-  const [email, setEmail] = useState("");
-  const [pass, setPass]   = useState("");
-  const [name, setName]   = useState("");
-  const [role, setRole]   = useState("customer");
+  const { showSuccess, showError } = useNotification();
+  const [tab, setTab] = useState("login");
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
-  const handleSubmit = () => {
+  const { register, handleSubmit, formState: { errors }, reset, watch } = useForm({
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      role: "customer"
+    }
+  });
+
+  const watchedRole = watch("role");
+
+  const onSubmit = (data) => {
     setError("");
-    if (!email || !pass) { setError("Please fill in all fields."); return; }
-    if (tab === "register" && !name) { setError("Please enter your name."); return; }
-    const ok = login(email, pass, role);
-    if (!ok) setError("Something went wrong. Try again.");
+    const ok = login(data.email, data.password, data.role);
+    if (ok) {
+      showSuccess(`Welcome back${data.role === 'owner' ? ', Owner' : data.role === 'rider' ? ', Rider' : data.role === 'admin' ? ', Admin' : ''}! 👋`);
+      // Navigate to appropriate dashboard based on role
+      const dashboardPath = data.role === 'owner' ? '/owner' : data.role === 'rider' ? '/rider' : data.role === 'admin' ? '/admin' : '/';
+      navigate(dashboardPath);
+    } else {
+      showError('Login failed. Please check your credentials.');
+    }
+  };
+
+  const handleTabChange = (newTab) => {
+    setTab(newTab);
+    setError("");
+    reset(); // Reset form when switching tabs
   };
 
   return (
@@ -39,7 +60,7 @@ export default function Auth() {
         {/* Tabs */}
         <div style={{ display: "flex", background: "var(--bg3)", borderRadius: "var(--radius)", padding: 4, marginBottom: 28 }}>
           {["login", "register"].map(t => (
-            <button key={t} onClick={() => setTab(t)} style={{
+            <button key={t} onClick={() => handleTabChange(t)} style={{
               flex: 1, padding: "10px", borderRadius: 8, border: "none", cursor: "pointer",
               fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: 14, transition: "all 0.2s",
               background: tab === t ? "var(--amber)" : "transparent",
@@ -48,10 +69,47 @@ export default function Auth() {
           ))}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {tab === "register" && <Input label="Full Name" value={name} onChange={setName} placeholder="Your name" />}
-          <Input label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" />
-          <Input label="Password" type="password" value={pass} onChange={setPass} placeholder="••••••••" />
+        <form onSubmit={handleSubmit(onSubmit)} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {tab === "register" && (
+            <div>
+              <Input
+                label="Full Name"
+                {...register("name", { required: "Full name is required" })}
+                placeholder="Your name"
+              />
+              {errors.name && <span style={{ color: "var(--red)", fontSize: 12, marginTop: 4 }}>{errors.name.message}</span>}
+            </div>
+          )}
+          <div>
+            <Input
+              label="Email"
+              type="email"
+              {...register("email", {
+                required: "Email is required",
+                pattern: {
+                  value: /^\S+@\S+$/i,
+                  message: "Invalid email address"
+                }
+              })}
+              placeholder="you@example.com"
+            />
+            {errors.email && <span style={{ color: "var(--red)", fontSize: 12, marginTop: 4 }}>{errors.email.message}</span>}
+          </div>
+          <div>
+            <Input
+              label="Password"
+              type="password"
+              {...register("password", {
+                required: "Password is required",
+                minLength: {
+                  value: 6,
+                  message: "Password must be at least 6 characters"
+                }
+              })}
+              placeholder="••••••••"
+            />
+            {errors.password && <span style={{ color: "var(--red)", fontSize: 12, marginTop: 4 }}>{errors.password.message}</span>}
+          </div>
 
           {/* Role selector */}
           <div>
@@ -60,28 +118,38 @@ export default function Auth() {
               {[
                 { id: "customer", label: "👤 Customer" },
                 { id: "owner",    label: "🏪 Owner" },
+                { id: "rider",    label: "🚴 Rider" },
                 { id: "admin",    label: "🛡️ Admin" },
               ].map(r => (
-                <button key={r.id} onClick={() => setRole(r.id)} style={{
-                  flex: 1, padding: "10px 8px", borderRadius: 8, border: `1px solid ${role === r.id ? "var(--amber)" : "var(--border)"}`,
-                  background: role === r.id ? "var(--amber-glow)" : "var(--bg3)",
-                  color: role === r.id ? "var(--amber)" : "var(--text2)",
-                  cursor: "pointer", fontFamily: "'DM Sans', sans-serif", fontSize: 12, fontWeight: 500, transition: "all 0.2s",
-                }}>{r.label}</button>
+                <label key={r.id} style={{
+                  flex: 1, padding: "10px 8px", borderRadius: 8, border: `1px solid ${watchedRole === r.id ? "var(--amber)" : "var(--border)"}`,
+                  background: watchedRole === r.id ? "var(--amber-glow)" : "var(--bg3)",
+                  color: watchedRole === r.id ? "var(--amber)" : "var(--text2)",
+                  cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
+                  fontSize: 12, fontWeight: 500, transition: "all 0.2s", display: "flex", alignItems: "center", justifyContent: "center"
+                }}>
+                  <input
+                    type="radio"
+                    value={r.id}
+                    {...register("role")}
+                    style={{ display: "none" }}
+                  />
+                  {r.label}
+                </label>
               ))}
             </div>
           </div>
 
           {error && <div style={{ background: "#e8443a22", border: "1px solid var(--red)", borderRadius: 8, padding: "10px 14px", fontSize: 13, color: "var(--red)" }}>{error}</div>}
 
-          <Btn onClick={handleSubmit} size="lg" style={{ width: "100%", marginTop: 4 }}>
+          <Btn type="submit" size="lg" style={{ width: "100%", marginTop: 4 }}>
             {tab === "login" ? "Sign In" : "Create Account"}
           </Btn>
 
-          <button onClick={() => navigate("/")} style={{ background: "none", border: "none", color: "var(--text3)", cursor: "pointer", fontSize: 13, fontFamily: "'DM Sans', sans-serif" }}>
+          <button onClick={() => navigate(`/`)} style={{ background: "none", border: "none", color: "var(--text3)", cursor: "pointer", fontSize: 13, fontFamily: "'DM Sans', sans-serif" }}>
             Continue as guest →
           </button>
-        </div>
+        </form>
       </div>
     </div>
   );
