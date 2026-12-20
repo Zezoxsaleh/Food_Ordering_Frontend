@@ -1,7 +1,6 @@
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { TextEncoder, TextDecoder } from 'util';
 
-// react-router v7 expects TextEncoder/TextDecoder, which the CRA Jest
-// environment does not provide.
+// react-router v7 expects TextEncoder/TextDecoder in the test environment.
 global.TextEncoder = TextEncoder;
 global.TextDecoder = TextDecoder;
