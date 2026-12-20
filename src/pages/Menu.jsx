@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext'
 import  Badge   from '../components/Badge.jsx'
 import  Btn  from '../components/Button'
 import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
+import { OFFERS } from '../data/offers'
 
  export default function Menu() {
   const { id } = useParams();
@@ -21,6 +22,7 @@ import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
   const [reviewText, setReviewText] = useState("");
   const [reviewError, setReviewError] = useState("");
   const [reviews, setReviews] = useState([]);
+  const [offerSelections, setOfferSelections] = useState({});
 
   useEffect(() => {
     const loadRestaurant = async () => {
@@ -113,6 +115,10 @@ import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
     }
   };
 
+  console.log('ID:', restaurant.id, '| type:', typeof restaurant.id);
+console.log('OFFERS keys:', Object.keys(OFFERS));
+console.log('Match:', OFFERS[restaurant.id]);
+
   return (
     <div style={{ maxWidth: 1200, margin: "0 auto", padding: "40px 24px" }}>
       {/* Back + header */}
@@ -166,6 +172,186 @@ import { fetchRestaurantById, submitReview } from '../utils/fakeApi'
           />
         ))}
       </div>
+
+   
+      {/* offers */}
+      {OFFERS[restaurant.id] && OFFERS[restaurant.id].length > 0 && (
+        <div style={{ marginBottom: 32 }}>
+          <h2 style={{ marginBottom: 24, fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 900 }}>Special Offers</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 20 }}>
+            {OFFERS[restaurant.id].map((offer, i) => {
+              const savings = offer.originalPrice - offer.discountedPrice;
+              const hasOptions = offer.options && Object.keys(offer.options).length > 0;
+              const offerKey = `offer-${offer.id}`;
+              const currentSelections = offerSelections[offerKey] || {};
+              const allOptionsSelected = !hasOptions || Object.keys(offer.options).every(optKey => {
+                const opt = offer.options[optKey];
+                return !opt.required || currentSelections[optKey];
+              });
+
+              const handleAddOffer = () => {
+                if (hasOptions && !allOptionsSelected) return;
+                const offerItem = {
+                  id: offer.id,
+                  name: offer.name,
+                  description: offer.description,
+                  price: offer.discountedPrice,
+                  category: "Offer",
+                  image: offer.image,
+                  isOffer: true,
+                  originalPrice: offer.originalPrice,
+                  discountedPrice: offer.discountedPrice,
+                  items: offer.items,
+                  selections: currentSelections
+                };
+                addToCart(restaurant.id, offerItem);
+                setOfferSelections({ ...offerSelections, [offerKey]: {} });
+              };
+
+              return (
+                <div
+                  key={offer.id}
+                  style={{
+                    background: "var(--bg2)",
+                    border: "1px solid var(--border)",
+                    borderRadius: "var(--radius)",
+                    overflow: "hidden",
+                    transition: "all 0.2s",
+                    animation: `fadeUp 0.4s ${0.3 + i * 0.05}s ease both`,
+                  }}
+                >
+                  {/* Offer Image */}
+                  <div style={{ position: "relative", height: 200, overflow: "hidden", background: "var(--bg3)" }}>
+                    <img
+                      src={offer.image}
+                      alt={offer.name}
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                      onError={(e) => {
+                        e.target.style.display = "none";
+                        e.target.parentElement.style.background = "var(--bg3)";
+                      }}
+                    />
+                    <div style={{
+                      position: "absolute",
+                      top: 12,
+                      right: 12,
+                      background: "var(--amber)",
+                      color: "#1a1200",
+                      padding: "8px 12px",
+                      borderRadius: 8,
+                      fontWeight: 700,
+                      fontSize: 14
+                    }}>
+                      Save {savings} EGP
+                    </div>
+                  </div>
+
+                  {/* Content */}
+                  <div style={{ padding: 20 }}>
+                    <h4 style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>{offer.name}</h4>
+                    <p style={{ fontSize: 13, color: "var(--text2)", marginBottom: 16, lineHeight: 1.5 }}>{offer.description}</p>
+
+                    {/* Items Included */}
+                    <div style={{ marginBottom: 16 }}>
+                      <div style={{ fontSize: 12, color: "var(--text3)", marginBottom: 6, fontWeight: 600 }}>Items Included:</div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                        {offer.items.map((item, idx) => (
+                          <span key={idx} style={{
+                            fontSize: 12,
+                            background: "var(--bg3)",
+                            color: "var(--text2)",
+                            padding: "4px 10px",
+                            borderRadius: 6,
+                            border: "1px solid var(--border)"
+                          }}>
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Pricing */}
+                    <div style={{ marginBottom: 16, display: "flex", alignItems: "center", gap: 12 }}>
+                      <span style={{
+                        fontSize: 14,
+                        color: "var(--text3)",
+                        textDecoration: "line-through"
+                      }}>
+                        {offer.originalPrice} EGP
+                      </span>
+                      <span style={{
+                        fontSize: 18,
+                        fontWeight: 700,
+                        color: "var(--amber)"
+                      }}>
+                        {offer.discountedPrice} EGP
+                      </span>
+                    </div>
+
+                    {/* Options/Selections */}
+                    {hasOptions && (
+                      <div style={{ marginBottom: 16 }}>
+                        {Object.entries(offer.options).map(([optKey, option]) => (
+                          <div key={optKey} style={{ marginBottom: 12 }}>
+                            <label style={{
+                              display: "block",
+                              fontSize: 12,
+                              fontWeight: 600,
+                              color: "var(--text)",
+                              marginBottom: 6
+                            }}>
+                              {option.label} {option.required && "*"}
+                            </label>
+                            <select
+                              value={currentSelections[optKey] || ""}
+                              onChange={(e) => {
+                                setOfferSelections({
+                                  ...offerSelections,
+                                  [offerKey]: { ...currentSelections, [optKey]: e.target.value }
+                                });
+                              }}
+                              style={{
+                                width: "100%",
+                                padding: "8px 12px",
+                                fontSize: 13,
+                                border: "1px solid var(--border)",
+                                borderRadius: 8,
+                                background: "var(--bg3)",
+                                color: "var(--text)",
+                                cursor: "pointer",
+                                fontFamily: "'DM Sans', sans-serif"
+                              }}
+                            >
+                              <option value="">Select {option.label}</option>
+                              {option.choices.map((choice, idx) => (
+                                <option key={idx} value={choice}>{choice}</option>
+                              ))}
+                            </select>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Add to Cart Button */}
+                    <Btn
+                      onClick={handleAddOffer}
+                      disabled={hasOptions && !allOptionsSelected}
+                      style={{
+                        width: "100%",
+                        opacity: hasOptions && !allOptionsSelected ? 0.5 : 1,
+                        cursor: hasOptions && !allOptionsSelected ? "not-allowed" : "pointer"
+                      }}
+                    >
+                      {hasOptions && !allOptionsSelected ? "Select options" : "Add to Cart"}
+                    </Btn>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
 
       {/* Reviews Section */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: 24, marginBottom: 32 }}>

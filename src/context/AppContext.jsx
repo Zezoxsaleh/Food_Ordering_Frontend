@@ -1,13 +1,20 @@
 // context/AppContext.jsx
-import { createContext, useContext, useState, useRef, useEffect } from 'react'
+import { createContext, useContext, useState, useRef, useEffect, useCallback } from 'react'
 import { STATUS_FLOW } from '../data/restaurants'
 import { useNavigate } from "react-router-dom";
-import { fetchOrders, saveOrder, updateOrderStatus } from '../utils/fakeApi'
+import { getOrders, createOrder, updateOrderStatus } from '../api/orders'
+import { applyPromoCode, applyOffers } from '../utils/fakeApi'
 
 const AppCtx = createContext()
 
 export function AppProvider({ children }) { 
   const [user, setUser]       = useState(null);
+  const [error, setError]     = useState("");
+  const [promoCode, setPromoCode] = useState("");
+  const [discount, setDiscount] = useState(0);
+  const [offersDiscount, setOffersDiscount] = useState(0);
+  const [appliedOffers, setAppliedOffers] = useState([]); 
+  const [cartTotal, setCartTotal] = useState(0);
   const [role, setRole]       = useState("customer");
   const [orders, setOrders]   = useState([]);
   const [favorites, setFavorites] = useState([]);
@@ -18,13 +25,23 @@ export function AppProvider({ children }) {
   const toastTimer = useRef(null);
   const navigate = useNavigate();
 
+  const loadOrders = useCallback(async () => {
+    if (!user) return;
+    try {
+      const userOrders = await getOrders(user.email);
+      setOrders(userOrders);
+    } catch (error) {
+      console.error('Failed to load orders:', error);
+    }
+  }, [user]);
+
   useEffect(() => {
     if (user) {
       loadOrders();
     } else {
       setOrders([]);
     }
-  }, [user]);
+  }, [loadOrders, user]);
 
   useEffect(() => {
     // Load favorites from localStorage
@@ -34,20 +51,10 @@ export function AppProvider({ children }) {
         setFavorites(JSON.parse(savedFavorites));
       } catch (error) {
         console.error('Failed to load favorites:', error);
-        setFavorites([]);
+        setFavorites([]); 
       }
     }
   }, []);
-
-  const loadOrders = async () => {
-    if (!user) return;
-    try {
-      const userOrders = await fetchOrders(user.email);
-      setOrders(userOrders);
-    } catch (error) {
-      console.error('Failed to load orders:', error);
-    }
-  };
 
   const toggleFavorite = (restaurantId) => {
     setFavorites(prev => {
@@ -101,29 +108,12 @@ export function AppProvider({ children }) {
       customerInfo,
     };
     try {
-      const updatedOrders = await saveOrder(user.email, order);
+      const updatedOrders = await createOrder(user.email, order);
       setOrders(updatedOrders);
       setActiveOrder(order);
       // Cart is cleared in Checkout component after successful order placement
       navigate(`/tracking/${order.id}`);
       showToast("Order placed! 🎉 Tracking live.");
-
-      // Simulate status progression
-      let idx = 0;
-      const interval = setInterval(async () => {
-        idx++;
-        if (idx >= STATUS_FLOW.length) { clearInterval(interval); return; }
-        try {
-          const updated = await updateOrderStatus(user.email, order.id, STATUS_FLOW[idx]);
-          setOrders(updated);
-          setActiveOrder(prev => prev && prev.id === order.id
-            ? { ...prev, status: STATUS_FLOW[idx], statusIndex: idx } : prev
-          );
-        } catch (error) {
-          console.error('Failed to update order status:', error);
-          // Don't show toast for status update failures to avoid spam
-        }
-      }, 5000);
     } catch (error) {
       console.error('Failed to place order:', error);
       const message = error.message || 'Failed to place order. Please try again.';
@@ -132,11 +122,60 @@ export function AppProvider({ children }) {
     }
   };
 
+  const applyPromo = async (cartTotal) => {
+    setError("");
+
+    try {
+      const data = await applyPromoCode(promoCode, cartTotal);
+      setDiscount(data.discount);
+      showToast("Promo applied 🎉");
+    } catch (err) {
+      setError(err.message || 'Failed to apply promo code.');
+      setDiscount(0);
+      throw err;
+    }
+  };
+
+  const clearPromo = () => {
+    setPromoCode("");
+    setDiscount(0);
+    setError("");
+  };
+
+
+  const applyAllOffers = async (cart) => {
+  const data = await applyOffers(cart);
+
+  setOffersDiscount(data.discount);
+  setAppliedOffers(data.appliedOffers);
+};
+
+  const updateOrderStatusByUser = async (orderId, newStatus) => {
+    if (!user) throw new Error("User not authenticated");
+    
+    try {
+      const updated = await updateOrderStatus(orderId, newStatus);
+      setOrders(updated);
+      setActiveOrder(prev => {
+        if (prev && prev.id === orderId) {
+          const newIndex = STATUS_FLOW.indexOf(newStatus);
+          return { ...prev, status: newStatus, statusIndex: newIndex };
+        }
+        return prev;
+      });
+      return updated;
+    } catch (error) {
+      console.error('Failed to update order status:', error);
+      throw error;
+    }
+  };
+
   return (
     <AppCtx.Provider value={{
       user, role, orders, favorites, toast, selectedRestaurant, activeOrder, page,
+      offersDiscount, appliedOffers, promoCode, setPromoCode, discount, cartTotal, setCartTotal, promoError: error,
       setSelectedRestaurant, setActiveOrder, setPage,
-      login, logout, placeOrder, showToast, toggleFavorite, isFavorite
+      login, logout, placeOrder, showToast, toggleFavorite, isFavorite, applyPromo, clearPromo, applyAllOffers, updateOrderStatus: updateOrderStatusByUser
     }}>
       {children}
     </AppCtx.Provider>

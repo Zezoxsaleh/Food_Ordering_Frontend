@@ -29,8 +29,10 @@ export default function Auth() {
     setError("");
     const ok = login(data.email, data.password, data.role);
     if (ok) {
-      showSuccess(`Welcome back${data.role === 'owner' ? ', Owner' : data.role === 'admin' ? ', Admin' : ''}! 👋`);
-      navigate('/');
+      showSuccess(`Welcome back${data.role === 'owner' ? ', Owner' : data.role === 'rider' ? ', Rider' : data.role === 'admin' ? ', Admin' : ''}! 👋`);
+      // Navigate to appropriate dashboard based on role
+      const dashboardPath = data.role === 'owner' ? '/owner' : data.role === 'rider' ? '/rider' : data.role === 'admin' ? '/admin' : '/';
+      navigate(dashboardPath);
     } else {
       showError('Login failed. Please check your credentials.');
     }
@@ -116,6 +118,7 @@ export default function Auth() {
               {[
                 { id: "customer", label: "👤 Customer" },
                 { id: "owner",    label: "🏪 Owner" },
+                { id: "rider",    label: "🚴 Rider" },
                 { id: "admin",    label: "🛡️ Admin" },
               ].map(r => (
                 <label key={r.id} style={{

@@ -1,17 +1,18 @@
 
 import { useApp } from '../context/AppContext'
 import { useState, useEffect } from "react";
-import { RESTAURANTS } from '../data/restaurants'
 import { useNavigate } from "react-router-dom";
 import { fetchRestaurants } from '../utils/fakeApi'
+import SmartPicksSection from '../components/SmartPicksSection'
 
 
 export default function Home() {
       const navigate = useNavigate();
-      const { setPage, setSelectedRestaurant } = useApp();
+      const { setSelectedRestaurant } = useApp();
       const [search, setSearch] = useState("");
       const [cuisineFilter, setCuisineFilter] = useState("All");
       const [categoryFilter, setCategoryFilter] = useState("All");
+      const [smartPick, setSmartPick] = useState(null);
       const [restaurants, setRestaurants] = useState([]);
       const [loading, setLoading] = useState(true);
       const [error, setError] = useState(null);
@@ -50,11 +51,40 @@ export default function Home() {
     
       const cuisines = ["All", ...new Set(restaurants.map(r => r.cuisine))];
       const categories = ["All", ...new Set(restaurants.flatMap(r => r.items.map(item => item.category)))];
-      const filtered = restaurants.filter(r =>
-        r.name.toLowerCase().includes(search.toLowerCase()) &&
-        (cuisineFilter === "All" || r.cuisine === cuisineFilter) &&
-        (categoryFilter === "All" || r.items.some(item => item.category === categoryFilter))
-      );
+
+      const filterBySmartPick = (restaurant) => {
+        if (!smartPick) return true;
+        switch (smartPick) {
+          case "top-rated":
+            return restaurant.rating >= 4.7;
+          case "near-you":
+            return restaurant.isOpen;
+          case "fast-delivery":
+            return restaurant.deliveryTime.max <= 30;
+          case "budget-friendly":
+            return restaurant.minOrder <= 80;
+          case "trending-now":
+            return Boolean(restaurant.badge) || restaurant.rating >= 4.7;
+          default:
+            return true;
+        }
+      };
+
+      const filtered = restaurants
+        .filter(r =>
+          r.name.toLowerCase().includes(search.toLowerCase()) &&
+          (cuisineFilter === "All" || r.cuisine === cuisineFilter) &&
+          (categoryFilter === "All" || r.items.some(item => item.category === categoryFilter))
+        )
+        .filter(filterBySmartPick);
+
+      const handleSmartPick = (pickId) => {
+        setSmartPick(pickId);
+        setSearch("");
+        setCuisineFilter("All");
+        setCategoryFilter("All");
+        console.log("Smart Picks selected:", pickId);
+      };
     
       return (
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "40px 24px" }}>
@@ -86,7 +116,14 @@ export default function Home() {
                       <img 
                         src={offer.image} 
                         alt={offer.title}
-                        style={{ width: "100%", height: 350, objectFit: "cover" }}
+                        onClick={() => {
+                          const restaurant = restaurants.find(r => r.name === offer.restaurant);
+                          if (restaurant) {
+                            setSelectedRestaurant(restaurant);
+                            navigate(`/menu/${restaurant.id}`);
+                          }
+                        }}
+                        style={{ width: "100%", height: 350, objectFit: "cover", cursor: "pointer" }}
                       />
                       <div style={{ 
                         position: "absolute", 
@@ -133,8 +170,10 @@ export default function Home() {
             </div>
           </div>
     
+          <SmartPicksSection selectedId={smartPick} onFilterSelect={handleSmartPick} />
+
           {/* Search + Filters */}
-          <div style={{ display: "flex", gap: 12, marginBottom: 40, animation: "fadeUp 0.7s ease", alignItems: "flex-end" }}>
+          <div style={{ display: "flex", gap: 12, margin: "40px 0 40px", animation: "fadeUp 0.7s ease", alignItems: "flex-end" }}>
             <div style={{ flex: 1, maxWidth: 480, position: "relative", display: "flex", flexDirection: "column" }}>
               <label style={{ fontSize: 12, color: "var(--text2)", fontWeight: 500, marginBottom: 4 }}>Search:</label>
               <div style={{ position: "relative" }}>
@@ -180,19 +219,9 @@ export default function Home() {
                 ))}
               </select>
             </div>
-            <div style={{ display: "flex", gap: 12, marginLeft: "auto" }}>
-              <div style={{ display: "flex", flexDirection: "column", padding: "12px 16px", background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", minWidth: 120, justifyContent: "center", alignItems: "center" }}>
-                <div style={{ fontSize: 20, fontWeight: 700, color: "var(--amber)" }}>{restaurants.length}</div>
-                <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 4 }}>Restaurants</div>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", padding: "12px 16px", background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", minWidth: 120, justifyContent: "center", alignItems: "center" }}>
-                <div style={{ fontSize: 20, fontWeight: 700, color: "var(--amber)" }}>{restaurants.filter(r => r.isOpen).length}</div>
-                <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 4 }}>Open now</div>
-              </div>
-            </div>
           </div>
-    
-          
+
+          <div style={{ height: 1, background: "var(--border)", margin: "24px 0" }} />
 
           {/* Restaurant grid */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 24 }}>
